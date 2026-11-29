@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -12,12 +12,14 @@ const packageWorker = readFileSync(
   'utf8'
 );
 
+// An app that is only an index.html, so the plugin runs without the web app's libraries.
+const bareApp = mkdtempSync(join(tmpdir(), 'web-bare-'));
+writeFileSync(join(bareApp, 'index.html'), '<!doctype html><title>bare</title>');
+afterAll(() => rmSync(bareApp, { recursive: true, force: true }));
+
 const setups: [string, InlineConfig][] = [
   ['the web app config', { configFile }],
-  [
-    'the plugin alone',
-    { configFile: false, root: resolve(__dirname, '..'), plugins: [mswWorkerPlugin()] },
-  ],
+  ['the plugin alone', { configFile: false, root: bareApp, plugins: [mswWorkerPlugin()] }],
 ];
 
 describe.each(setups)('/mockServiceWorker.js with %s', (_name, setup) => {
