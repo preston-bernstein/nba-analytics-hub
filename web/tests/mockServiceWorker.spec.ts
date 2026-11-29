@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -13,7 +13,8 @@ const packageWorker = readFileSync(
 );
 
 // An app that is only an index.html, so the plugin runs without the web app's libraries.
-const bareApp = mkdtempSync(join(tmpdir(), 'web-bare-'));
+// Vite needs the real path: the macOS temp folder is a symlink.
+const bareApp = realpathSync(mkdtempSync(join(tmpdir(), 'web-bare-')));
 writeFileSync(join(bareApp, 'index.html'), '<!doctype html><title>bare</title>');
 afterAll(() => rmSync(bareApp, { recursive: true, force: true }));
 
