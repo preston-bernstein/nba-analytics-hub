@@ -1,0 +1,45 @@
+// @vitest-environment node
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { build, createServer } from 'vite';
+
+const configFile = resolve(__dirname, '../vite.config.ts');
+const packageWorker = readFileSync(
+  createRequire(configFile).resolve('msw/mockServiceWorker.js'),
+  'utf8'
+);
+
+describe('the mock service worker at /mockServiceWorker.js', () => {
+  it('is in the build output, as the installed msw ships it', async () => {
+    const outDir = mkdtempSync(join(tmpdir(), 'web-dist-'));
+    try {
+      await build({ configFile, logLevel: 'silent', build: { outDir } });
+
+      expect(readFileSync(join(outDir, 'mockServiceWorker.js'), 'utf8')).toBe(packageWorker);
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  }, 60_000);
+
+  it('is served by the dev server as JavaScript', async () => {
+    const server = await createServer({
+      configFile,
+      logLevel: 'silent',
+      server: { port: 0 },
+    });
+    try {
+      await server.listen();
+      const address = server.httpServer?.address();
+      const port = typeof address === 'object' ? address?.port : undefined;
+      const reply = await fetch(`http://localhost:${port}/mockServiceWorker.js`);
+
+      expect(reply.status).toBe(200);
+      expect(reply.headers.get('content-type')).toContain('javascript');
+      expect(await reply.text()).toBe(packageWorker);
+    } finally {
+      await server.close();
+    }
+  }, 60_000);
+});
