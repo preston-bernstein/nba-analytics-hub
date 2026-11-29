@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { build, createServer } from 'vite';
+import { build, createServer, type InlineConfig } from 'vite';
+import { mswWorkerPlugin } from '../mswWorkerPlugin';
 
 const configFile = resolve(__dirname, '../vite.config.ts');
 const packageWorker = readFileSync(
@@ -11,11 +12,19 @@ const packageWorker = readFileSync(
   'utf8'
 );
 
-describe('the mock service worker at /mockServiceWorker.js', () => {
+const setups: [string, InlineConfig][] = [
+  ['the web app config', { configFile }],
+  [
+    'the plugin alone',
+    { configFile: false, root: resolve(__dirname, '..'), plugins: [mswWorkerPlugin()] },
+  ],
+];
+
+describe.each(setups)('/mockServiceWorker.js with %s', (_name, setup) => {
   it('is in the build output, as the installed msw ships it', async () => {
     const outDir = mkdtempSync(join(tmpdir(), 'web-dist-'));
     try {
-      await build({ configFile, logLevel: 'silent', build: { outDir } });
+      await build({ ...setup, logLevel: 'silent', build: { outDir } });
 
       expect(readFileSync(join(outDir, 'mockServiceWorker.js'), 'utf8')).toBe(packageWorker);
     } finally {
@@ -25,7 +34,7 @@ describe('the mock service worker at /mockServiceWorker.js', () => {
 
   it('is served by the dev server as JavaScript', async () => {
     const server = await createServer({
-      configFile,
+      ...setup,
       logLevel: 'silent',
       server: { port: 0 },
     });
