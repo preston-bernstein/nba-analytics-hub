@@ -95,13 +95,10 @@ jobs:
           node-version: 20
 
       - name: Install core gate tools
-        run: |
-          python3 -m pip install --require-hashes -r scripts/core-tools/requirements.txt
-          npm ci --prefix scripts/core-tools
-          echo "$PWD/scripts/core-tools/node_modules/.bin" >> "$GITHUB_PATH"
+        run: bash scripts/gates.sh install core
 
       - name: Run core gate
-        run: bash scripts/core-validate.sh
+        run: bash scripts/gates.sh run core
 
   build:
     runs-on: ubuntu-latest
@@ -157,21 +154,14 @@ jobs:
           persist-credentials: false
 
       - name: Install gate tools
-        run: |
-          python3 -m venv "$RUNNER_TEMP/gate-venv"
-          "$RUNNER_TEMP/gate-venv/bin/python" -m pip install --require-hashes -r scripts/gate-tools/requirements.txt
-          echo "$RUNNER_TEMP/gate-venv/bin" >> "$GITHUB_PATH"
-
-      - name: Install Trivy
-        if: matrix.gate == 'docker'
-        run: |
-          bash scripts/gate-tools/install-trivy.sh "$RUNNER_TEMP/trivy-bin"
-          echo "$RUNNER_TEMP/trivy-bin" >> "$GITHUB_PATH"
+        env:
+          GATE: ${{ matrix.gate }}
+        run: bash scripts/gates.sh install "$GATE"
 
       - name: Run gate
         env:
           GATE: ${{ matrix.gate }}
-        run: bash "scripts/${GATE}-validate.sh"
+        run: bash scripts/gates.sh run "$GATE"
 
   # The writing gate lints every prose and comment file, because the repo has no
   # open findings. The logging check audits Compose files and Python code.
@@ -185,17 +175,15 @@ jobs:
           persist-credentials: false
 
       - name: Install Vale
-        run: |
-          bash scripts/gate-tools/install-vale.sh "$RUNNER_TEMP/vale-bin"
-          echo "$RUNNER_TEMP/vale-bin" >> "$GITHUB_PATH"
+        run: bash scripts/gates.sh install writing
 
       - name: Run writing gate
         env:
           WRITING_ALL: "1"
-        run: bash scripts/writing-validate.sh
+        run: bash scripts/gates.sh run writing
 
       - name: Run logging check
-        run: python3 scripts/logging-check.py .
+        run: bash scripts/gates.sh run logging
 
   # js-validate and ts-validate share one install. Both run ESLint and the
   # tests, so those run twice (about 15 seconds each). The gate scripts stay
