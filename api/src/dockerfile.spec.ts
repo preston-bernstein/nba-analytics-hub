@@ -14,11 +14,11 @@ describe('api Dockerfile', () => {
     };
     const installed = [...dockerfile.matchAll(/workspace_modules\/@nba-analytics-hub\/([\w-]+)/g)]
       .map((m) => m[1])
-      .sort();
+      .toSorted();
     const declared = Object.keys(pkg.dependencies)
       .filter((name) => name.startsWith('@nba-analytics-hub/'))
       .map((name) => name.split('/')[1])
-      .sort();
+      .toSorted();
     expect(installed).toEqual(declared);
   });
 });
