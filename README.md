@@ -23,7 +23,6 @@ This project applies production patterns at portfolio scale:
 - **Shared type system** – Single source of truth in the domain packages (`packages/games`, `packages/prediction`) flows through all layers.
 - **Test discipline** – Vitest across the stack with >95% coverage enforced in CI.
 - **Layered design** – Domain logic isolated from UI; data-access clients decoupled from transport.
-- **Event-driven design** – Kafka consumer (group `bff`) feeds a live-games read model served over SSE. Idempotent by event id, retries with backoff, dead-letter topic for bad messages. Producer is the Go service, a second consumer is the Python predictor.
 
 Related repositories:
 - [nba-data-service](https://github.com/preston-bernstein/nba-data-service) (Go) – realtime games feed.
@@ -42,22 +41,7 @@ Pre-v1. Core flows work; features and polish are in progress.
 web (React) → api (Node BFF) → games service (Go) + predictor (Python)
 ```
 
-Optional event path, on when `KAFKA_BROKERS` is set:
-
-```mermaid
-flowchart LR
-  G[Go games service] -- game.updated --> K[(Kafka)]
-  K -- group bff --> A[Node API<br/>read model]
-  K -- group predictor --> P[Python predictor<br/>prediction ledger]
-  A -- "SSE /games/stream" --> W[web]
-  A -. bad message .-> D[(game.updated.dlq)]
-  P -. bad message .-> D
-```
-
-- Node API routes are root-mounted: `/games`, `/games/:id`, `/games/stream`, `/predict`, `/health`.
-- Optional: when `KAFKA_BROKERS` is set, the API also reads `game.updated` from Kafka (group `bff`)
-  into an in-memory live-games read model. `GET /games/stream` serves that model as Server-Sent Events.
-  The event contract is in the nba-infra repo: [kafka/README.md](https://github.com/preston-bernstein/nba-infra/blob/main/kafka/README.md).
+- Node API routes are root-mounted: `/games`, `/games/:id`, `/predict`, `/health`.
 - Types are canonical in the domain packages (`packages/games`, `packages/prediction`) and flow through all layers.
 
 ---
@@ -67,7 +51,6 @@ flowchart LR
 - `api/` – Express BFF.
 - `packages/games` – games types, pure helpers, HTTP clients.
 - `packages/prediction` – prediction types, pure helpers, HTTP clients.
-- `packages/events` – `game.updated` event types and logic.
 - `packages/platform` – shared errors, health, HTTP helpers, date utils.
 - `packages/ui` – shared React components.
 - `packages/config` – env loading.
@@ -100,7 +83,7 @@ npm run test:all
 ---
 
 ## Contracts & Types
-- Node API: root routes listed above (`/games`, `/games/:id`, `/games/stream`, `/predict`, `/health`).
+- Node API: root routes listed above (`/games`, `/games/:id`, `/predict`, `/health`).
 - Types: single source in the owning domain package; all layers import from there.
 - No direct frontend → Go/Python calls; all traffic goes through the BFF.
 

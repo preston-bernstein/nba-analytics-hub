@@ -45,10 +45,6 @@ export default [
               onlyDependOnLibsWithTags: ['scope:shared', 'domain:players'],
             },
             {
-              sourceTag: 'domain:events',
-              onlyDependOnLibsWithTags: ['scope:shared', 'domain:games', 'domain:events'],
-            },
-            {
               sourceTag: 'scope:ui',
               onlyDependOnLibsWithTags: ['scope:shared', 'scope:ui', 'domain:*'],
             },
