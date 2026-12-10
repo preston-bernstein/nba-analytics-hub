@@ -27,25 +27,19 @@
   ],
   "references": [
     {
-      "path": "../packages/config/tsconfig.lib.json"
-    },
-    {
-      "path": "../packages/testing/tsconfig.lib.json"
-    },
-    {
-      "path": "../packages/events/tsconfig.lib.json"
-    },
-    {
-      "path": "../packages/games/tsconfig.lib.json"
-    },
-    {
-      "path": "../packages/platform/tsconfig.lib.json"
+      "path": "../packages/prediction/tsconfig.lib.json"
     },
     {
       "path": "../packages/players/tsconfig.lib.json"
     },
     {
-      "path": "../packages/prediction/tsconfig.lib.json"
+      "path": "../packages/platform/tsconfig.lib.json"
+    },
+    {
+      "path": "../packages/games/tsconfig.lib.json"
+    },
+    {
+      "path": "../packages/config/tsconfig.lib.json"
     }
   ]
 }

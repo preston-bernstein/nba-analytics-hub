@@ -40,11 +40,6 @@
       "entry": "src/index.ts",
       "project": "src/**/*.ts",
       "ignore": ["src/**/*.spec.ts"]
-    },
-    "packages/events": {
-      "entry": "src/index.ts",
-      "project": "src/**/*.ts",
-      "ignore": ["src/**/*.spec.ts"]
     }
   },
   "ignore": ["codegen/**", "packages/types/**", "**/*.d.ts", "**/dist/**", "**/out-tsc/**"]

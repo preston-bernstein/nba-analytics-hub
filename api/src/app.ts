@@ -2,8 +2,6 @@ import express, { type Express } from 'express';
 import cors from 'cors';
 import { registerHealthRoutes } from './platform/health.js';
 import { registerGamesRoutes } from './games/games.js';
-import { registerGamesStreamRoutes } from './games/gamesStream.js';
-import { liveGames } from './games/live/liveGames.js';
 import { registerPredictRoutes } from './prediction/predict.js';
 import { registerDocsRoutes } from './platform/docs.js';
 import { registerPlayersRoutes } from './players/players.js';
@@ -27,8 +25,6 @@ app.use(
 
 registerDocsRoutes(app);
 registerHealthRoutes(app);
-// The stream route must come first so /games/:id does not catch "stream".
-registerGamesStreamRoutes(app, { model: liveGames });
 registerGamesRoutes(app);
 registerPredictRoutes(app);
 const pool = createPoolFromEnv();
