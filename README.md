@@ -11,7 +11,6 @@ Nx monorepo for the user-facing stack of an NBA analytics system.
 - `web` – React/Vite dashboard for games and model outputs.
 - `api` – Node/Express BFF that fronts the Go games service and Python predictor.
 - `packages/*` – shared TS libs (`types`, `domain`, `data-access`, `ui`, `config`, `testing`).
-- `infra` – AWS CDK app that deploys the API to ECS Fargate.
 
 ---
 
@@ -25,12 +24,11 @@ This project applies production patterns at portfolio scale:
 - **Test discipline** – Vitest across the stack with >95% coverage enforced in CI.
 - **Layered design** – Domain logic isolated from UI; data-access clients decoupled from transport.
 - **Event-driven design** – Kafka consumer (group `bff`) feeds a live-games read model served over SSE. Idempotent by event id, retries with backoff, dead-letter topic for bad messages. Producer is the Go service, a second consumer is the Python predictor.
-- **Infrastructure as code** – AWS CDK (TypeScript) stack for the API on ECS Fargate, checked by assertion tests in CI.
 
 Related repositories:
 - [nba-data-service](https://github.com/preston-bernstein/nba-data-service) (Go) – realtime games feed.
 - [nba-predictor](https://github.com/preston-bernstein/nba-predictor) (Python) – prediction API.
-- [nba-infra](https://github.com/preston-bernstein/nba-infra) (Docker/Compose) – deployment config, proxy, and ops docs.
+- [nba-infra](https://github.com/preston-bernstein/nba-infra) (Docker/Compose) – deployment config, proxy, and ops docs. The live site, nba.houseoflight.dev, is self-hosted from Compose.
 
 ---
 
@@ -67,7 +65,6 @@ flowchart LR
 ## Projects
 - `web/` – React + Vite frontend.
 - `api/` – Express BFF.
-- `infra/` – AWS CDK app (ECS Fargate + load balancer for the API).
 - `packages/games` – games types, pure helpers, HTTP clients.
 - `packages/prediction` – prediction types, pure helpers, HTTP clients.
 - `packages/events` – `game.updated` event types and logic.
@@ -110,7 +107,7 @@ npm run test:all
 ---
 
 ## Repo Conventions
-- Package-based Nx layout (apps: `web`, `api`, `infra`; libs under `packages/*`).
+- Package-based Nx layout (apps: `web`, `api`; libs under `packages/*`).
 - Keep `tsconfig.base.json` NodeNext settings; no `apps/` migration or `project.json` additions.
 - Respect layering: apps depend on libs; libs never depend on apps; UI imports domain/data-access, not api internals.
 - Shared types live only in their domain package; do not duplicate.

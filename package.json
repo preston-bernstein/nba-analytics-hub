@@ -87,8 +87,7 @@
     "web",
     "web-e2e",
     "api",
-    "types",
-    "infra"
+    "types"
   ],
   "dependencies": {
     "clsx": "^2.1.1",
