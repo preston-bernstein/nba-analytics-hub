@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fetchJson } from './fetchJson.js';
+import { fetchJson, UpstreamStatusError } from './fetchJson.js';
 import { mockFetch } from '@nba-analytics-hub/testing';
 
 const BASE = 'https://api.example.com';
@@ -23,6 +23,17 @@ describe('fetchJson', () => {
     await expect(fetchJson(BASE, '/endpoint', 'Test')).rejects.toThrow(
       'Test request failed with status 404'
     );
+  });
+
+  it('keeps the status and the upstream error text on a non-ok response', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: 'date query param required' }),
+    });
+    const err = await fetchJson(BASE, '/endpoint', 'Test').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UpstreamStatusError);
+    expect(err).toMatchObject({ status: 400, upstreamMessage: 'date query param required' });
   });
 
   it('accepts URL object as path', async () => {
