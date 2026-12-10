@@ -21,6 +21,6 @@ COPY dist .
 
 # Install runtime deps and link local workspace modules copied into dist
 RUN npm --omit=dev -f install \
-  && npm install --no-save ./workspace_modules/@nba-analytics-hub/data-access ./workspace_modules/@nba-analytics-hub/testing ./workspace_modules/@nba-analytics-hub/types ./workspace_modules/@nba-analytics-hub/domain ./workspace_modules/@nba-analytics-hub/config
+  && npm install --no-save ./workspace_modules/@nba-analytics-hub/config ./workspace_modules/@nba-analytics-hub/games ./workspace_modules/@nba-analytics-hub/platform ./workspace_modules/@nba-analytics-hub/players ./workspace_modules/@nba-analytics-hub/prediction
 
 CMD [ "node", "main.js" ]
