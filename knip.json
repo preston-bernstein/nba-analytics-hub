@@ -21,12 +21,6 @@
       "project": "src/**/*.ts",
       "ignore": ["src/**/*.spec.ts"]
     },
-    "infra": {
-      "entry": ["bin/app.ts"],
-      "project": ["bin/**/*.ts", "src/**/*.ts"],
-      "ignore": ["src/**/*.spec.ts"],
-      "ignoreDependencies": ["tsx"]
-    },
     "packages/platform": {
       "entry": "src/index.ts",
       "project": "src/**/*.ts",

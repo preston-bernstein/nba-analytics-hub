@@ -7,5 +7,4 @@ export default [
   'packages/players/vitest.config.ts',
   'packages/events/vitest.config.ts',
   'packages/config/vitest.config.ts',
-  'infra/vitest.config.ts',
 ];
