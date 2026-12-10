@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import { registerGamesRoutes } from './games.js';
 import type { GamesServiceClient } from '@nba-analytics-hub/games';
 import { mockGames } from '@nba-analytics-hub/games';
+import { UpstreamStatusError } from '@nba-analytics-hub/platform';
 import { describeIfSockets } from '../platform/testing/describeIfSockets.js';
 
 const gamesResponse = { date: '2025-01-01', games: mockGames };
@@ -90,6 +91,51 @@ describeIfSockets('games routes', () => {
     });
     expect(res.headers['x-request-id']).toBe('req-err');
 
+    consoleError.mockRestore();
+  });
+});
+
+describeIfSockets('games routes with upstream 4xx', () => {
+  it('passes an upstream 4xx through with its own message', async () => {
+    const { app } = createTestContext({
+      getGames: vi
+        .fn()
+        .mockRejectedValue(
+          new UpstreamStatusError('Games service', 400, 'date query param required')
+        ),
+    });
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const res = await request(app).get('/games').set('X-Request-ID', 'req-400');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'date query param required', requestId: 'req-400' });
+    expect(res.headers['x-request-id']).toBe('req-400');
+    consoleError.mockRestore();
+  });
+
+  it('passes an upstream 404 through for a missing game', async () => {
+    const { app } = createTestContext({
+      getGameById: vi.fn().mockRejectedValue(new UpstreamStatusError('Games service', 404)),
+    });
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const res = await request(app).get('/games/nope');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toMatchObject({ error: 'Unable to fetch game' });
+    consoleError.mockRestore();
+  });
+
+  it('still answers 502 when the upstream fails with a 5xx', async () => {
+    const { app } = createTestContext({
+      getGames: vi.fn().mockRejectedValue(new UpstreamStatusError('Games service', 503)),
+    });
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const res = await request(app).get('/games');
+
+    expect(res.status).toBe(502);
     consoleError.mockRestore();
   });
 });
