@@ -29,7 +29,7 @@ main() {
   TMP_DIR="$(mktemp -d)"
   trap 'rm -rf "$TMP_DIR"' EXIT
 
-  curl --fail --silent --show-error --location --output "$TMP_DIR/vale.tar.gz" "$VALE_URL"
+  curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 15 --output "$TMP_DIR/vale.tar.gz" "$VALE_URL"
   echo "${VALE_SHA256}  $TMP_DIR/vale.tar.gz" | sha256sum --check --status || die "checksum mismatch for $VALE_URL"
   mkdir -p "$dest"
   tar -xzf "$TMP_DIR/vale.tar.gz" -C "$dest" vale

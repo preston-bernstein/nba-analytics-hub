@@ -29,7 +29,7 @@ main() {
   TMP_DIR="$(mktemp -d)"
   trap 'rm -rf "$TMP_DIR"' EXIT
 
-  curl --fail --silent --show-error --location --output "$TMP_DIR/trivy.tar.gz" "$TRIVY_URL"
+  curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 15 --output "$TMP_DIR/trivy.tar.gz" "$TRIVY_URL"
   echo "${TRIVY_SHA256}  $TMP_DIR/trivy.tar.gz" | sha256sum --check --status || die "checksum mismatch for $TRIVY_URL"
   mkdir -p "$dest"
   tar -xzf "$TMP_DIR/trivy.tar.gz" -C "$dest" trivy
