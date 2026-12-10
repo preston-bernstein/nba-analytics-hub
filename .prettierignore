@@ -13,7 +13,6 @@ docs
 *.md
 *.yaml
 *.yml
-postman
 **/storybook-static
 
 # Written by the core pack gate (templates/core-lizard.py), not by hand
