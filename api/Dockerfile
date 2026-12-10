@@ -6,7 +6,7 @@
 # Run the container with `nx docker:run @nba-analytics-hub/api -p 3000:3000`.
 #
 # docker-allow: unpinned image has no pinnable upstream tag or digest (local build or moving tag)
-FROM docker.io/node:lts-alpine
+FROM docker.io/node:lts-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 
 ENV HOST=0.0.0.0
 ENV PORT=3000
