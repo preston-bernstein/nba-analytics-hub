@@ -1,11 +1,7 @@
 {
-  "extends": [
-    "github>preston-bernstein/ci-workflows"
-  ],
+  "extends": ["github>preston-bernstein/ci-workflows"],
   "pip_requirements": {
     "enabled": true,
-    "managerFilePatterns": [
-      "/^(scripts\\/core\\-tools\\/requirements\\.txt)$/"
-    ]
+    "managerFilePatterns": ["/^(scripts\\/core\\-tools\\/requirements\\.txt)$/"]
   }
 }
