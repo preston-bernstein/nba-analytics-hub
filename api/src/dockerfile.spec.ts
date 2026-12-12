@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -23,12 +23,9 @@ describe('api Dockerfiles', () => {
     .map((name) => name.split('/')[1])
     .toSorted();
 
-  it.each(['api/Dockerfile', 'api/Dockerfile.standalone'])(
-    '%s installs exactly the workspace packages the api depends on',
-    (file) => {
-      expect(workspacePackages(read(file))).toEqual(declared);
-    }
-  );
+  it('api/Dockerfile installs exactly the workspace packages the api depends on', () => {
+    expect(workspacePackages(read('api/Dockerfile'))).toEqual(declared);
+  });
 });
 
 // build.sh builds a clean checkout, and a clean checkout has no api/dist. The standalone file makes dist itself.
@@ -45,9 +42,10 @@ describe('api/Dockerfile.standalone', () => {
     expect(text).toMatch(/COPY --from=build \/repo\/api\/dist/);
   });
 
-  it('regenerates the lockfile when nx falls back to the root one', () => {
-    expect(read(file)).toMatch(/cmp -s package-lock\.json \/repo\/package-lock\.json/);
-    expect(read(file)).toContain('npm install --package-lock-only');
+  it('rebuilds the lockfile itself instead of trusting the nx prune', () => {
+    const text = read(file);
+    expect(text).toContain('link-workspace-modules.mjs');
+    expect(text).toContain('npm install --package-lock-only --omit=dev');
   });
 
   it('pins every base image by digest', () => {
@@ -59,6 +57,46 @@ describe('api/Dockerfile.standalone', () => {
   it('runs as a numeric non-root user', () => {
     const user = finalUser(read(file));
     expect(user).toMatch(/^[1-9]\d*(:\d+)?$/);
+  });
+});
+
+// The runtime image once held vitest, tinypool and vite's esbuild binary, which Trivy flagged. Two causes:
+// workspace packages listed dev tooling under `dependencies`, and a failed nx lockfile prune left the
+// root lockfile in dist, so `npm install` kept every dev package as extraneous.
+describe('api production dependencies', () => {
+  const devTooling = ['vitest', 'vite', 'vite-tsconfig-paths', 'tinypool', 'esbuild'];
+  const packageDirs = readdirSync(resolve(root, 'packages'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+
+  it.each(packageDirs)('packages/%s lists no dev tooling under dependencies', (dir) => {
+    const pkg = JSON.parse(read(`packages/${dir}/package.json`)) as {
+      dependencies?: Record<string, string>;
+    };
+    const leaked = Object.keys(pkg.dependencies ?? {}).filter((name) => devTooling.includes(name));
+    expect(leaked).toEqual([]);
+  });
+
+  it('locks proxy-addr at 2.0.8 or newer (CVE-2026-90711)', () => {
+    const lock = JSON.parse(read('package-lock.json')) as {
+      packages: Record<string, { version: string }>;
+    };
+    const [major, minor, patch] = lock.packages['node_modules/proxy-addr'].version
+      .split('.')
+      .map(Number);
+    expect([major, minor, patch >= 8 ? 8 : patch]).toEqual([2, 0, 8]);
+  });
+
+  it('pins proxy-addr for the pruned install too', () => {
+    const pkg = JSON.parse(read('api/package.json')) as { overrides?: Record<string, string> };
+    expect(pkg.overrides?.['proxy-addr']).toBe('^2.0.8');
+  });
+
+  it('standalone image builds its own production lockfile and installs with npm ci', () => {
+    const text = read('api/Dockerfile.standalone');
+    expect(text).toMatch(/rm -f package-lock\.json/);
+    expect(text).toMatch(/npm ci --omit=dev/);
+    expect(text).not.toMatch(/npm --omit=dev -f install/);
   });
 });
 

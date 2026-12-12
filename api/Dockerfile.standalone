@@ -9,16 +9,20 @@ COPY . .
 RUN npm ci --ignore-scripts --no-audit --no-fund
 # prune builds api/dist, copies the workspace modules into it, and writes its package.json and lockfile.
 RUN NX_DAEMON=false NX_ISOLATE_PLUGINS=false npx nx prune @nba-analytics-hub/api --skip-nx-cache
-# When nx cannot prune the lockfile it copies the root one. Rebuild it from dist/package.json (same step as build-and-deploy.sh).
+# nx can fail to prune the lockfile and then copies the root one, which lists every dev tool (vitest, vite, esbuild).
+# Never trust it: point the workspace modules at their copies, drop the lockfile, and resolve production deps afresh.
 WORKDIR /repo/api/dist
-RUN if [ ! -f package-lock.json ] || cmp -s package-lock.json /repo/package-lock.json; then npm install --package-lock-only; fi
+RUN node /repo/tools/link-workspace-modules.mjs \
+  && rm -f package-lock.json \
+  && npm install --package-lock-only --omit=dev --ignore-scripts --no-audit --no-fund
 
 FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 WORKDIR /app
 COPY --from=build /repo/api/dist .
-# Install runtime deps and link local workspace modules copied into dist.
-RUN npm --omit=dev -f install \
-  && npm install --no-save ./workspace_modules/@nba-analytics-hub/config ./workspace_modules/@nba-analytics-hub/games ./workspace_modules/@nba-analytics-hub/platform ./workspace_modules/@nba-analytics-hub/players ./workspace_modules/@nba-analytics-hub/prediction \
+# Install production deps only. The lockfile goes afterwards: it still lists the dev deps of the linked
+# workspace modules, and scanners read it.
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+  && rm -f package-lock.json \
   && npm cache clean --force
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 # The node image's own user "node" is uid 1000. The api writes nothing outside /tmp.

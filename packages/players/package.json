@@ -12,8 +12,7 @@
   },
   "dependencies": {
     "tslib": "^2.3.0",
-    "@nba-analytics-hub/platform": "0.0.1",
-    "vite-tsconfig-paths": "^5.1.4"
+    "@nba-analytics-hub/platform": "0.0.1"
   },
   "nx": {
     "tags": [
@@ -48,5 +47,8 @@
         }
       }
     }
+  },
+  "devDependencies": {
+    "vite-tsconfig-paths": "^5.1.4"
   }
 }
