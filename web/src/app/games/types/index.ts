@@ -11,6 +11,8 @@ export interface DashboardDataState {
   gamesError: string | null;
   predictionError: string | null;
   selectedDate: string;
+  /** Set when the games are the last saved day, not the selected one (YYYY-MM-DD). */
+  lastSavedDate: string | null;
   goToPreviousDay: () => void;
   goToNextDay: () => void;
   goToToday: () => void;

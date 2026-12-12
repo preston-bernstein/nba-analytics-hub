@@ -46,6 +46,8 @@ function HookHarness() {
     games,
     predictions,
     loadingGames,
+    gamesError,
+    lastSavedDate,
     goToPreviousDay,
     goToNextDay,
     goToToday,
@@ -57,6 +59,8 @@ function HookHarness() {
       <span data-testid="games-count">{games.length}</span>
       <span data-testid="predictions-count">{Object.keys(predictions).length}</span>
       <span data-testid="loading-games">{String(loadingGames)}</span>
+      <span data-testid="games-error">{gamesError ?? 'none'}</span>
+      <span data-testid="last-saved">{lastSavedDate ?? 'none'}</span>
       <button onClick={goToPreviousDay} type="button">
         Prev
       </button>
@@ -200,5 +204,94 @@ describe('useDashboardData', () => {
     // prediction is not fetched again.
     expect(gamesRequests).toBe(2);
     expect(predictRequests).toBe(1);
+  });
+});
+
+const latestDay = { date: '2025-01-01', games: mockGames };
+const notFound = () => HttpResponse.json({ error: 'not found' }, { status: 404 });
+
+/** Serve today's request and the last-saved-day request with the given responses. */
+function serve(today: () => Response, latest: () => Response) {
+  server.use(http.get('*/games', today), http.get('*/games/latest', latest));
+}
+
+describe('useDashboardData last saved games', () => {
+  it.each([
+    ['has no games', () => HttpResponse.json([])],
+    [
+      'is out of the service window (400)',
+      () => HttpResponse.json({ error: 'date must be within 7 days of today' }, { status: 400 }),
+    ],
+  ])('shows the last saved day when today %s', async (_name, today) => {
+    serve(today, () => HttpResponse.json(latestDay));
+
+    renderWithQueryClient(<HookHarness />);
+
+    await waitFor(() => expect(screen.getByTestId('games-count')).toHaveTextContent('1'));
+    expect(screen.getByTestId('last-saved')).toHaveTextContent('2025-01-01');
+    expect(screen.getByTestId('games-error')).toHaveTextContent('none');
+    // Old games get no predictions: nobody should read them as a forecast for today.
+    expect(screen.getByTestId('predictions-count')).toHaveTextContent('0');
+  });
+});
+
+describe('useDashboardData when today is fine', () => {
+  it('never asks for the last saved day when today has games', async () => {
+    let latestRequests = 0;
+    server.use(
+      http.get('*/games/latest', () => {
+        latestRequests += 1;
+        return HttpResponse.json(latestDay);
+      })
+    );
+
+    renderWithQueryClient(<HookHarness />);
+
+    await waitFor(() => expect(screen.getByTestId('games-count')).toHaveTextContent('1'));
+    await waitFor(() => expect(screen.getByTestId('predictions-count')).toHaveTextContent('1'));
+    expect(screen.getByTestId('last-saved')).toHaveTextContent('none');
+    expect(latestRequests).toBe(0);
+  });
+});
+
+describe('useDashboardData moving between days', () => {
+  it('drops the note once the user moves to another day', async () => {
+    serve(
+      () => HttpResponse.json([]),
+      () => HttpResponse.json(latestDay)
+    );
+
+    renderWithQueryClient(<HookHarness />);
+    await waitFor(() => expect(screen.getByTestId('last-saved')).toHaveTextContent('2025-01-01'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Prev' }));
+
+    await waitFor(() => expect(screen.getByTestId('last-saved')).toHaveTextContent('none'));
+    await waitFor(() => expect(screen.getByTestId('games-count')).toHaveTextContent('0'));
+  });
+});
+
+describe('useDashboardData without a last saved day (the service has a key)', () => {
+  it('keeps the empty day', async () => {
+    serve(() => HttpResponse.json([]), notFound);
+
+    renderWithQueryClient(<HookHarness />);
+
+    await waitFor(() => expect(screen.getByTestId('loading-games')).toHaveTextContent('false'));
+    expect(screen.getByTestId('last-saved')).toHaveTextContent('none');
+    expect(screen.getByTestId('games-count')).toHaveTextContent('0');
+    expect(screen.getByTestId('games-error')).toHaveTextContent('none');
+  });
+
+  it('keeps the error when today fails', async () => {
+    serve(() => HttpResponse.json({ error: 'down' }, { status: 500 }), notFound);
+
+    renderWithQueryClient(<HookHarness />);
+
+    await waitFor(() =>
+      expect(screen.getByTestId('games-error')).toHaveTextContent('Failed to load dashboard')
+    );
+    expect(screen.getByTestId('games-count')).toHaveTextContent('0');
+    expect(screen.getByTestId('last-saved')).toHaveTextContent('none');
   });
 });

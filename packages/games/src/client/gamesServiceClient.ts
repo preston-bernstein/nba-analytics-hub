@@ -24,6 +24,8 @@ export interface GamesServiceClient {
     gameId: string,
     options?: GamesServiceRequestOptions
   ): Promise<GamesServiceGameDetailResponse>;
+  /** The newest saved day with games. The service has it only in snapshot-only mode; otherwise 404. */
+  getLatestGames(options?: GamesServiceRequestOptions): Promise<GamesServiceTodayResponse>;
 }
 
 function buildHeaders(requestId?: string): Record<string, string> | undefined {
@@ -54,6 +56,15 @@ export function createGamesServiceClient(options: GamesServiceClientOptions): Ga
 
     async getGames(params?: GetGamesParams): Promise<GamesServiceTodayResponse> {
       return fetchGames(params);
+    },
+
+    async getLatestGames(
+      requestOptions?: GamesServiceRequestOptions
+    ): Promise<GamesServiceTodayResponse> {
+      const url = new URL('/games/latest', baseUrl);
+      return fetchJson<GamesServiceTodayResponse>(baseUrl, url, 'Games service', {
+        headers: buildHeaders(requestOptions?.requestId),
+      });
     },
 
     async getGameById(

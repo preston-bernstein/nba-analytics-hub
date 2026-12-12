@@ -14,6 +14,7 @@ function createTestContext(overrides?: Partial<GamesServiceClient>) {
     checkHealth: vi.fn(),
     getGames: vi.fn().mockResolvedValue(gamesResponse),
     getGameById: vi.fn().mockResolvedValue(mockGames[0]),
+    getLatestGames: vi.fn().mockResolvedValue(gamesResponse),
     ...overrides,
   };
 
@@ -137,5 +138,35 @@ describeIfSockets('games routes with upstream 4xx', () => {
 
     expect(res.status).toBe(502);
     consoleError.mockRestore();
+  });
+});
+
+describeIfSockets('games latest route', () => {
+  it('returns the last saved day, and is not mistaken for a game id', async () => {
+    const { app, gamesServiceMock } = createTestContext();
+
+    const res = await request(app).get('/games/latest').set('X-Request-ID', 'req-latest');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(gamesResponse);
+    expect(res.headers['x-request-id']).toBe('req-latest');
+    expect(gamesServiceMock.getLatestGames).toHaveBeenCalledWith({ requestId: 'req-latest' });
+    expect(gamesServiceMock.getGameById).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['passes an upstream 404 through (the service has a key, or nothing is saved)', 404, 404],
+    ['answers 502 when the service is down', undefined, 502],
+  ])('%s', async (_name, upstreamStatus, expected) => {
+    const failure = upstreamStatus
+      ? new UpstreamStatusError('Games service', upstreamStatus)
+      : new Error('down');
+    const { app } = createTestContext({ getLatestGames: vi.fn().mockRejectedValue(failure) });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const res = await request(app).get('/games/latest');
+
+    expect(res.status).toBe(expected);
+    vi.restoreAllMocks();
   });
 });

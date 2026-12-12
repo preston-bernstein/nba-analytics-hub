@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { Game } from '@nba-analytics-hub/games';
 import type { PredictionResponse } from '@nba-analytics-hub/prediction';
 import { getLocalTimeZone } from '@nba-analytics-hub/config';
-import { getTodayDate, addDays } from '@nba-analytics-hub/platform';
+import { getTodayDate, addDays, isToday } from '@nba-analytics-hub/platform';
 import { DashboardDataState, PredictionsByGameId } from '../types';
 import { createGamesClient } from '@nba-analytics-hub/games';
 import { apiClientConfig } from '../../shared/apiConfig';
@@ -68,6 +68,42 @@ function useSelectedDate() {
   return { selectedDate, goToPreviousDay, goToNextDay, goToToday };
 }
 
+/**
+ * With no games key the service keeps only old saved days, and refuses today's date. When today has no games
+ * (or is refused), ask for the last saved day. A service with a key answers 404, so nothing changes for it.
+ */
+function useLastSavedGames(selectedDate: string, todayFailedOrEmpty: boolean) {
+  const onToday = isToday(selectedDate);
+  const query = useQuery({
+    queryKey: ['games', 'latest'],
+    queryFn: () => gamesClient.getLatestGames(),
+    enabled: onToday && todayFailedOrEmpty,
+    retry: false,
+  });
+  return onToday && todayFailedOrEmpty && query.data?.games.length ? query.data : null;
+}
+
+type GamesQuery = UseQueryResult<Game[]>;
+
+function isFailedOrEmpty(query: GamesQuery): boolean {
+  if (query.isError) return true;
+  return query.isSuccess && !query.isPlaceholderData && query.data.length === 0;
+}
+
+/** The games to show: the selected day's, or else the last saved day, which is then named in `lastSavedDate`. */
+function useVisibleGames(selectedDate: string, query: GamesQuery) {
+  const saved = useLastSavedGames(selectedDate, isFailedOrEmpty(query));
+  if (saved) {
+    return { games: saved.games, gamesReady: false, lastSavedDate: saved.date, gamesError: null };
+  }
+  return {
+    games: query.data ?? NO_GAMES,
+    gamesReady: query.isSuccess && !query.isPlaceholderData,
+    lastSavedDate: null,
+    gamesError: query.error ? `Failed to load dashboard: ${query.error.message}` : null,
+  };
+}
+
 export function useDashboardData(): DashboardDataState {
   const { selectedDate, goToPreviousDay, goToNextDay, goToToday } = useSelectedDate();
 
@@ -78,8 +114,10 @@ export function useDashboardData(): DashboardDataState {
     placeholderData: keepPreviousData,
   });
 
-  const games = gamesQuery.data ?? NO_GAMES;
-  const gamesReady = gamesQuery.isSuccess && !gamesQuery.isPlaceholderData;
+  const { games, gamesReady, lastSavedDate, gamesError } = useVisibleGames(
+    selectedDate,
+    gamesQuery
+  );
   const predictions = usePredictions(games, gamesReady);
 
   return {
@@ -87,9 +125,10 @@ export function useDashboardData(): DashboardDataState {
     predictions: predictions.predictions,
     loadingGames: gamesQuery.isFetching && !gamesReady,
     loadingPredictions: predictions.loading,
-    gamesError: gamesQuery.error ? `Failed to load dashboard: ${gamesQuery.error.message}` : null,
+    gamesError,
     predictionError: predictions.error,
     selectedDate,
+    lastSavedDate,
     goToPreviousDay,
     goToNextDay,
     goToToday,
