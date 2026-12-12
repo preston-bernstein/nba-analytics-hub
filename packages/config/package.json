@@ -11,9 +11,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "tslib": "^2.3.0",
-    "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.2.4"
+    "tslib": "^2.3.0"
   },
   "nx": {
     "tags": [
@@ -46,5 +44,9 @@
         }
       }
     }
+  },
+  "devDependencies": {
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4"
   }
 }

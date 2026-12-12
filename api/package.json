@@ -126,5 +126,8 @@
   },
   "devDependencies": {
     "@types/cors": "^2.8.19"
+  },
+  "overrides": {
+    "proxy-addr": "^2.0.8"
   }
 }
