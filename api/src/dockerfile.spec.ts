@@ -27,7 +27,7 @@ describe('api Dockerfiles', () => {
     '%s installs exactly the workspace packages the api depends on',
     (file) => {
       expect(workspacePackages(read(file))).toEqual(declared);
-    },
+    }
   );
 });
 
