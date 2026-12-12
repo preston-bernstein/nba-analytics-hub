@@ -145,3 +145,17 @@ describe('createGamesServiceClient', () => {
     expect(calledUrl.pathname).toBe(`/games/${encodeURIComponent(mockGame.id)}`);
   });
 });
+
+describe('createGamesServiceClient getLatestGames', () => {
+  it('calls /games/latest and forwards the request id', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => todayResponse });
+
+    const client = createGamesServiceClient({ baseUrl: BASE_URL });
+    const result = await client.getLatestGames({ requestId: 'req-9' });
+
+    const [urlArg, init] = fetchMock.mock.calls[0] as [string, Record<string, unknown>];
+    expect(new URL(urlArg).pathname).toBe('/games/latest');
+    expect(init?.headers).toMatchObject({ 'X-Request-ID': 'req-9' });
+    expect(result).toEqual(todayResponse);
+  });
+});

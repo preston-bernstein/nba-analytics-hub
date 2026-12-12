@@ -33,6 +33,32 @@ function DashboardBody({ data }: { data: DashboardData }) {
   );
 }
 
+/** "2025-01-01" as "January 1, 2025". Noon avoids a one-day shift in any time zone. */
+function formatSavedDate(date: string): string {
+  return new Date(`${date}T12:00:00`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+function GamesCaption({ data }: { data: DashboardData }) {
+  const { games, lastSavedDate } = data;
+  if (lastSavedDate) {
+    return (
+      <p className="mt-4 text-sm font-medium text-muted-foreground">
+        Showing the last saved games from {formatSavedDate(lastSavedDate)}. No newer games are
+        available.
+      </p>
+    );
+  }
+  return (
+    <p className="mt-4 text-sm font-medium text-muted-foreground">
+      {games.length} {games.length === 1 ? 'game' : 'games'} scheduled
+    </p>
+  );
+}
+
 function DashboardHeader({ data }: { data: DashboardData }) {
   const { games, loadingGames, loadingPredictions, gamesError, selectedDate } = data;
   const hasGames = games.length > 0;
@@ -54,11 +80,7 @@ function DashboardHeader({ data }: { data: DashboardData }) {
         />
       </div>
 
-      {!isInitialLoading && !gamesError && (
-        <p className="mt-4 text-sm font-medium text-muted-foreground">
-          {games.length} {games.length === 1 ? 'game' : 'games'} scheduled
-        </p>
-      )}
+      {!isInitialLoading && !gamesError && <GamesCaption data={data} />}
 
       {loadingPredictions && hasGames && (
         <span className="mt-2 inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700 animate-pulse">

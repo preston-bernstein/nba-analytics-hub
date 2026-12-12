@@ -192,3 +192,34 @@ describe('DashboardPage', () => {
     );
   });
 });
+
+describe('DashboardPage last saved games', () => {
+  it('says the games are from an earlier day instead of calling them scheduled', async () => {
+    server.use(
+      http.get('*/games', () => HttpResponse.json([])),
+      http.get('*/games/latest', () =>
+        HttpResponse.json({ date: '2025-01-01', games: [mockGames[0]] })
+      )
+    );
+
+    renderWithQueryClient(<DashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Atlanta Hawks')).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Showing the last saved games from/i)).toHaveTextContent(
+      'January 1, 2025'
+    );
+    expect(screen.queryByText(/scheduled/i)).not.toBeInTheDocument();
+  });
+
+  it('shows no note when today has games', async () => {
+    renderWithQueryClient(<DashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Atlanta Hawks')).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/last saved games/i)).not.toBeInTheDocument();
+    expect(screen.getByText('2 games scheduled')).toBeInTheDocument();
+  });
+});

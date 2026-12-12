@@ -125,3 +125,18 @@ describe('createGamesClient', () => {
     await expect(client.getGames()).rejects.toThrow('network down');
   });
 });
+
+describe('createGamesClient getLatestGames', () => {
+  it('fetches the last saved day from /games/latest under the base path', async () => {
+    const latest = { date: '2025-01-01', games: mockGames };
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => latest });
+
+    const client = createGamesClient({ baseUrl: BASE_URL, basePath: '/api' });
+    const result = await client.getLatestGames();
+
+    const calledUrl = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(calledUrl.origin + calledUrl.pathname).toBe(`${BASE_URL}/api/games/latest`);
+    expect(calledUrl.search).toBe('');
+    expect(result).toEqual(latest);
+  });
+});
