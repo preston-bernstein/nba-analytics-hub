@@ -1,0 +1,17 @@
+# Paths where a mistake costs the most. A change that touches `high` needs a human review.
+# Format and rules: git-workflow pack, git-workflow-detail.md. Every glob must match a tracked file.
+high:
+  - ".github/**"
+  - ".githooks/**"
+  - ".gates-pin"
+  - ".npmrc"
+  - "CODEOWNERS"
+  - "**/Dockerfile"
+  - "api/Dockerfile.standalone"
+  - "migrations.json"
+  - ".env.example"
+medium:
+  - "api/src/**"
+  - "tools/ingest/**"
+  - "packages/platform/**"
+  - "packages/config/**"
