@@ -1,4 +1,4 @@
-# Web App (`apps/web`)
+# Web App (`web`)
 
 The `web` app is the React frontend for NBA Analytics Hub.  
 It renders the analytics dashboard and consumes the backend API via shared libraries.
@@ -7,9 +7,9 @@ It renders the analytics dashboard and consumes the backend API via shared libra
 
 ## Purpose
 
-- Provide a single-page dashboard for upcoming NBA games.
-- Visualize predictions and basic analytics.
-- Demonstrate how the monorepo’s shared libraries (`ui`, `domain`, `data-access`, `types`) are used from a React app.
+- Provide a single-page dashboard for NBA games, with a prediction for each game.
+- Show a player season leaderboard.
+- Show how the monorepo’s shared libraries (`ui`, `games`, `prediction`, `platform`, `config`) are used from a React app.
 
 ---
 
@@ -23,6 +23,8 @@ It renders the analytics dashboard and consumes the backend API via shared libra
   - `@nba-analytics-hub/ui` for layout and components
   - `@nba-analytics-hub/games` and `@nba-analytics-hub/prediction` for API clients, types, and pure helpers
   - `@nba-analytics-hub/platform` for shared helpers (dates, HTTP)
+  - `@nba-analytics-hub/config` for the local time zone
+- **React Router** and **TanStack Query** for routes and data loading
 
 ---
 
@@ -40,10 +42,10 @@ The handlers live in `src/mocks/handlers`. Tests and the browser use the same on
 
 The web app is responsible for:
 
-- Rendering the main dashboard layout using `AppShell` from `@nba-analytics-hub/ui`.
-- Displaying a list of games for the selected date using shared types and components.
-- Requesting predictions for games via `@nba-analytics-hub/prediction`.
-- Showing prediction output (win probabilities, favored team) visually.
+- Rendering the layout using `AppShell` from `@nba-analytics-hub/ui`.
+- `/`: games for the selected date, with date navigation. When a day has no games, it shows the last saved games with a note.
+- Requesting predictions for games via `@nba-analytics-hub/prediction` and showing win probabilities.
+- `/players`: the season leaderboard from the API's `/players/leaderboard`.
 
 Back-end logic, data fetching implementation, and model integration live outside this app and are accessed only via shared libraries and the API.
 
@@ -59,7 +61,7 @@ From the repository root:
 npx nx serve web
 ```
 
-The app will start on the configured Vite dev port.
+The app starts on `http://localhost:4200`. It calls the API at `http://localhost:3000` unless `VITE_API_BASE_URL` is set (start the API first, or use `npm run serve:web:mocks`).
 
 ### Run tests
 
@@ -75,16 +77,12 @@ Tests are written with Vitest and React Testing Library.
 npx nx build web
 ```
 
-Build artifacts are emitted by Vite into the app’s dist directory.
+Build artifacts go to `web/dist`. A production build calls `/api` on its own origin unless `VITE_API_BASE_URL` is set.
+
+## Docker
+
+`web/Dockerfile` builds the app and serves it with Caddy (`web/Caddyfile`). Caddy forwards `/api/*` to `$API_UPSTREAM` (default `api:3000`) with the `/api` prefix removed. The image runs as uid 1000 and keeps Caddy state under `/tmp`. Build it from the repo root: `docker build -f web/Dockerfile -t nba-web .`. The cluster runs it as the `web` Deployment in namespace `nba`, behind 10.0.0.209. `web/tests/docker-smoke.test.sh` builds and checks it.
 
 ## Status
 
-React + Vite scaffolded and integrated with Nx.
-
-Shared UI library (@nba-analytics-hub/ui) available for use.
-
-#### Planned:
-
-Dashboard page that calls /games (with optional date/tz) and /predict.
-
-MSW-backed tests for data-loading states and error handling.
+The dashboard and the leaderboard work. Tests use Vitest, React Testing Library and MSW.

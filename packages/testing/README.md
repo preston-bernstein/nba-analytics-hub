@@ -8,11 +8,11 @@ It exists to reduce duplication and provide consistent testing behavior across a
 
 ## Purpose
 
-- Provide reusable test helpers (for example, mock factories, MSW handlers, test wrappers).
+- Provide reusable test helpers. Today it holds `mockFetch`.
 - Centralize configuration or utilities needed by multiple test suites.
 - Ensure consistent patterns across:
-  - `apps/api` (Supertest)
-  - `apps/web` (React Testing Library + MSW)
+  - `api` (Supertest)
+  - `web` (React Testing Library + MSW)
   - `packages/ui`
   - `packages/games`
   - `packages/prediction`
@@ -49,7 +49,7 @@ npx nx test testing
 npx nx build testing
 ```
 
-Artifacts output to `dist/packages/testing`.
+Artifacts output to `packages/testing/dist`.
 
 ---
 
@@ -58,9 +58,9 @@ Artifacts output to `dist/packages/testing`.
 Example import in a test:
 
 ```ts
-import { createMockGame } from '@nba-analytics-hub/testing';
+import { mockFetch } from '@nba-analytics-hub/testing';
 
-const game = createMockGame();
+const fetchMock = mockFetch(); // replaces globalThis.fetch for each test, restores it after
 ```
 
 This library should not depend on any framework code (React, Express).  
@@ -70,11 +70,5 @@ It supports test scenarios without dictating app-specific behavior.
 
 ## Status
 
-- Library scaffolded.
-- Intended to host:
-  - Shared fixtures
-  - MSW server setup helpers
-  - Mock predictor responses
-  - Test wrapper components for web
-  - Common Supertest setup for API
-- Currently minimal but ready to expand as the vertical slice grows.
+- Exports only `mockFetch`.
+- Web MSW handlers live in `web/src/mocks`, and game fixtures in `@nba-analytics-hub/games`. They are not here.

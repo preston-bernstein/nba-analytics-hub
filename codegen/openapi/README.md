@@ -27,11 +27,8 @@ npm run generate:games-types  # regenerates packages/games/src/types/generated.t
 ```
 
 `refresh:openapi` assumes `nba-data-service` is checked out as a sibling directory
-(`../nba-data-service` relative to this repo root), matching how both repos are laid out
-under `~/dev/Development`. If your checkout lives elsewhere, copy the file manually and
+(`../nba-data-service` relative to this repo root), so both repos sit side by side, for example under `~/dev`. If your checkout lives elsewhere, copy the file manually and
 run `generate:games-types` directly.
 
 After regenerating, run the type check (`npx tsc -p tsconfig.base.json --noEmit` or
-`npx nx build @nba-analytics-hub/games`) to catch any breaking shape changes, and update
-`docs-internal/DATA_MODEL.md` / `docs-internal/SERVICE_CONTRACTS.md` if the public shape
-changed.
+`npx nx build @nba-analytics-hub/games`) to catch any breaking shape changes.

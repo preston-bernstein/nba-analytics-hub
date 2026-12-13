@@ -15,19 +15,10 @@ This package keeps configuration logic out of individual apps and libraries, red
 
 ## Purpose
 
-- Define reusable config utilities consumed by the API, web app, and other packages.
-- Standardize environment variable handling across the monorepo.
-- Provide a single source of truth for app-wide constants.
+- `getLocalTimeZone()` returns the browser's IANA time zone. The web dashboard uses it.
+- `loadEnv(env)` parses `NODE_ENV`, `API_BASE_URL` (or `VITE_API_BASE_URL`) and `PREDICTOR_BASE_URL`, with local defaults. Nothing in the apps calls it today. The API reads `GAMES_SERVICE_URL` and `PREDICTOR_SERVICE_URL` itself.
 
----
-
-## Tech Stack
-
-- TypeScript
-- Nx (library project)
-- Vitest for unit tests (when applicable)
-
-This package is intentionally small and dependency‑free.
+The package has no runtime dependencies.
 
 ---
 
@@ -35,39 +26,15 @@ This package is intentionally small and dependency‑free.
 
 From the repository root:
 
-### Run tests
-
 ```sh
 npx nx test config
+npx nx build config   # output in packages/config/dist
 ```
-
-### Build
-
-```sh
-npx nx build config
-```
-
-Build artifacts output to `dist/packages/config`.
 
 ---
 
 ## Usage
 
-Import helpers using workspace aliases:
-
 ```ts
-import { API_BASE_URL } from '@nba-analytics-hub/config';
+import { getLocalTimeZone } from '@nba-analytics-hub/config';
 ```
-
-Configurations defined here should be pure, static, and safe for both frontend and backend usage.
-
----
-
-## Status
-
-- Initial configuration structure in place.
-- Intended to remain minimal and focused.
-- Future additions:
-  - Environment parsing
-  - Strongly typed config schemas
-  - Per‑environment overrides
