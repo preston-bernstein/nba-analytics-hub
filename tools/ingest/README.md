@@ -28,9 +28,9 @@ BALLDONTLIE_API_KEY=... node tools/ingest/run.mjs --out /data --phase all
 
 `load.sh` copies the raw archive into Postgres. Each endpoint gets one table in the `bdl` schema. Each row is one item from `body.data`, kept whole in a `data jsonb` column. Other columns say which job, page and row it came from.
 
-Run it on the NAS: `sudo ./load.sh` loads every endpoint. `sudo ./load.sh games stats` loads some. Each endpoint reloads in one transaction, so a failed load changes nothing. Run it again at any time.
+Run it on the machine that holds the data folder, with `BASE` set to that folder (it holds `ingest/` and `archive/`): `sudo BASE=<data-folder> ./load.sh` loads every endpoint. `sudo BASE=<data-folder> ./load.sh games stats` loads some. Each endpoint reloads in one transaction, so a failed load changes nothing. Run it again at any time.
 
-Postgres runs as the container `nba-postgres` (`postgres:17-alpine`) on port 5433 of the NAS. Its login is in `/volume1/docker/nba-data/postgres.env`.
+Postgres runs as the container `nba-postgres` (`postgres:17-alpine`) on port 5433 of that machine. Its login is in `postgres.env` in the data folder.
 
 Example: `select data->>'full_name' from bdl.teams;`
 
