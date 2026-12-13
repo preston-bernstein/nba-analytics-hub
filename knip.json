@@ -2,45 +2,50 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["web/src/main.tsx", "api/src/main.ts"],
-      "project": ["web/src/**/*.{ts,tsx}", "api/src/**/*.ts"],
-      "ignore": ["web/src/**/*.spec.{ts,tsx}", "api/src/**/*.spec.ts"]
+      "entry": [
+        "scripts/*.mjs",
+        "tools/*.{mjs,js}",
+        "tools/ingest/{run,load}.mjs",
+        "eslint.*.mjs"
+      ],
+      "project": [
+        "scripts/**",
+        "tools/**"
+      ]
     },
-    "packages/ui": {
-      "entry": "src/index.ts",
-      "project": ["src/**/*.{ts,tsx}"],
-      "ignore": ["src/**/*.spec.{ts,tsx}", "src/**/*.stories.{ts,tsx}"]
+    "api": {
+      "entry": [
+        "src/main.ts"
+      ],
+      "project": [
+        "src/**/*.ts"
+      ]
     },
-    "packages/config": {
-      "entry": "src/index.ts",
-      "project": "src/**/*.ts",
-      "ignore": ["src/**/*.spec.ts"]
+    "web": {
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
     },
-    "packages/testing": {
-      "entry": "src/index.ts",
-      "project": "src/**/*.ts",
-      "ignore": ["src/**/*.spec.ts"]
-    },
-    "packages/platform": {
-      "entry": "src/index.ts",
-      "project": "src/**/*.ts",
-      "ignore": ["src/**/*.spec.ts"]
+    "packages/*": {
+      "ignoreDependencies": [
+        "tslib"
+      ]
     },
     "packages/games": {
-      "entry": "src/index.ts",
-      "project": "src/**/*.ts",
-      "ignore": ["src/**/*.spec.ts"]
+      "ignore": [
+        "src/types/generated.ts"
+      ],
+      "ignoreDependencies": [
+        "tslib"
+      ]
     },
-    "packages/prediction": {
-      "entry": "src/index.ts",
-      "project": "src/**/*.ts",
-      "ignore": ["src/**/*.spec.ts"]
-    },
-    "packages/players": {
-      "entry": "src/index.ts",
-      "project": "src/**/*.ts",
-      "ignore": ["src/**/*.spec.ts"]
+    "packages/ui": {
+      "entry": [
+        ".storybook/main.cjs"
+      ],
+      "ignoreDependencies": [
+        "tw-animate-css"
+      ]
     }
-  },
-  "ignore": ["codegen/**", "packages/types/**", "**/*.d.ts", "**/dist/**", "**/out-tsc/**"]
+  }
 }
