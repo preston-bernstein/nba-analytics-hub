@@ -17,15 +17,15 @@ Examples of components:
 
 - `AppShell` – top-level layout wrapper for the dashboard.
 - `GameCard` – displays a single NBA game with teams and start time.
-- `PredictionBadge` – shows win probabilities and favored team.
+- `PredictionBadge`, `ProbabilityBar`, `StatusBadge`, `TeamScore`, `DateNavigation` and `DataTable` – smaller parts of the dashboard and the leaderboard.
 
 ---
 
 ## Tech Stack
 
 - React (TypeScript)
-- Vite (library mode)
-- CSS Modules
+- Built with `tsc`; Vite runs Vitest and Storybook
+- Tailwind CSS and shadcn-style components (Radix, `class-variance-authority`)
 - Storybook 9 (Vite builder)
 - Vitest + @testing-library/react for unit tests
 - @testing-library/jest-dom matchers
@@ -41,7 +41,7 @@ From the repository root:
 ### Run Storybook
 
 ```sh
-npx nx storybook ui
+npx nx storybook @nba-analytics-hub/ui
 ```
 
 ### Run UI tests
@@ -50,7 +50,7 @@ npx nx storybook ui
 npx nx test ui
 ```
 
-Tests run in a JSDOM environment with coverage thresholds enforced per-project.
+Tests run in a JSDOM environment.
 
 ### Build the library
 
@@ -58,7 +58,7 @@ Tests run in a JSDOM environment with coverage thresholds enforced per-project.
 npx nx build ui
 ```
 
-Build artifacts are emitted into `dist/packages/ui`.
+Build artifacts are emitted into `packages/ui/dist`. CI also runs `npx nx build-storybook @nba-analytics-hub/ui`.
 
 ---
 
@@ -91,6 +91,5 @@ UI components should:
 - Core layout (`AppShell`) implemented and tested.
 - Game-level components and utilities in place.
 - Storybook stories defined for visual documentation.
-- Coverage thresholds enforced for this package.
 
 Future work includes expanding the component set (charts, filters, tables) and enhancing Storybook docs with richer playgrounds and controls.

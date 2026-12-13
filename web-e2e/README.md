@@ -1,4 +1,4 @@
-# Web E2E Tests (`apps/web-e2e`)
+# Web E2E Tests (`web-e2e`)
 
 The `web-e2e` project contains end-to-end tests for the `web` app using Playwright.  
 It exercises the application through the browser the way a user would.
@@ -17,16 +17,16 @@ It exercises the application through the browser the way a user would.
 
 - **Playwright** (via `@nx/playwright`)
 - **Nx** for running and caching tests
-- Runs against the `web` app served by Vite
+- Runs against the `web` app, started by `nx run @nba-analytics-hub/web:preview` on `http://localhost:4200`
 
 ---
 
 ## How It Fits in the Monorepo
 
-- Targets the `apps/web` frontend only.
+- Targets the `web` frontend only.
 - Complements unit/integration tests in:
-  - `apps/web` (React + Vitest)
-  - `apps/api` (Express + Supertest)
+  - `web` (React + Vitest)
+  - `api` (Express + Supertest)
 - Uses the same shared types and components indirectly through the running app.
 
 ---
@@ -35,32 +35,12 @@ It exercises the application through the browser the way a user would.
 
 From the repository root:
 
-### 1. Start the `web` app
-
-In one terminal:
-
-```sh
-npx nx serve web
-```
-
-### 2. Run E2E tests
-In another terminal:
-
 ```sh
 npx nx e2e web-e2e
 ```
 
-Nx will use the Playwright project configuration defined in apps/web-e2e.
+Playwright starts the preview server itself, or reuses one on port 4200. Set `BASE_URL` to test another host. It runs Chromium, Firefox and WebKit. CI does not run it.
 
 ## Status
-Basic Playwright scaffolding is in place.
 
-#### Intended coverage:
-
-App boot and health checks.
-
-Dashboard rendering for games by date.
-
-Prediction display once the vertical slice is complete.
-
-As the dashboard and API mature, additional scenarios (error states, loading states, navigation) belong here.
+Only the generated example test exists (`src/example.spec.ts`). It expects an `h1` that contains "Welcome". The app's `h1` is "Games", so the test does not match the app. Replace it with real flows: the dashboard by date, the prediction display and the leaderboard.
