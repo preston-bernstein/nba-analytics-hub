@@ -2,50 +2,26 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": [
-        "scripts/*.mjs",
-        "tools/*.{mjs,js}",
-        "tools/ingest/{run,load}.mjs",
-        "eslint.*.mjs"
-      ],
-      "project": [
-        "scripts/**",
-        "tools/**"
-      ]
+      "entry": ["scripts/*.mjs", "tools/*.{mjs,js}", "tools/ingest/{run,load}.mjs", "eslint.*.mjs"],
+      "project": ["scripts/**", "tools/**"]
     },
     "api": {
-      "entry": [
-        "src/main.ts"
-      ],
-      "project": [
-        "src/**/*.ts"
-      ]
+      "entry": ["src/main.ts"],
+      "project": ["src/**/*.ts"]
     },
     "web": {
-      "project": [
-        "src/**/*.{ts,tsx}"
-      ]
+      "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/*": {
-      "ignoreDependencies": [
-        "tslib"
-      ]
+      "ignoreDependencies": ["tslib"]
     },
     "packages/games": {
-      "ignore": [
-        "src/types/generated.ts"
-      ],
-      "ignoreDependencies": [
-        "tslib"
-      ]
+      "ignore": ["src/types/generated.ts"],
+      "ignoreDependencies": ["tslib"]
     },
     "packages/ui": {
-      "entry": [
-        ".storybook/main.cjs"
-      ],
-      "ignoreDependencies": [
-        "tw-animate-css"
-      ]
+      "entry": [".storybook/main.cjs"],
+      "ignoreDependencies": ["tw-animate-css"]
     }
   }
 }
