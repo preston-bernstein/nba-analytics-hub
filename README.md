@@ -6,7 +6,7 @@
 [![Nx](https://img.shields.io/badge/monorepo-nx-informational)](#)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Nx monorepo for the user-facing stack of an NBA analytics system. It runs on the home-lab Kubernetes cluster at [nba.houseoflight.dev](https://nba.houseoflight.dev).
+Nx monorepo for the user-facing stack of an NBA analytics system. It runs as a set of containers behind one public hostname.
 
 - `web` – React/Vite dashboard for games, predictions and a player leaderboard.
 - `api` – Node/Express BFF (backend for frontend) that fronts the Go games service and the Python predictor.
@@ -30,7 +30,7 @@ Related repositories:
 - [nba-data-service](https://github.com/preston-bernstein/nba-data-service) (Go) – games feed. Runs here as `go-feed`.
 - [nba-predictor](https://github.com/preston-bernstein/nba-predictor) (Python) – prediction API.
 - [nba-infra](https://github.com/preston-bernstein/nba-infra) – archived 2026-12-10. It held the old Compose and proxy glue. Do not use it.
-- `home-infra` (`kubernetes/apps/nba/`) – the manifests that run the stack.
+- The deployment manifests are kept outside this repo.
 
 ---
 
@@ -52,32 +52,29 @@ browser → web (Caddy, :80) → api (Node BFF, :3000) → go-feed (Go, :4000) +
 
 ## Where it runs
 
-Kubernetes namespace `nba`, defined in `home-infra` at `kubernetes/apps/nba/`. Flux applies it. The old apps VM copy is stopped.
+The stack ships as four container images. The deployment manifests are kept outside this repo.
 
 | Part | Image | Port |
 |---|---|---|
-| web | `web/Dockerfile` | 80 (LoadBalancer 10.0.0.209) |
+| web | `web/Dockerfile` | 80 |
 | api | `api/Dockerfile.standalone` | 3000 |
 | go-feed | `nba-data-service` | 4000 |
 | predictor | `nba-predictor` | 5000 |
 
-- The edge proxy terminates TLS for `nba.houseoflight.dev` and forwards to 10.0.0.209:80.
+- A reverse proxy terminates TLS for the public hostname and forwards to the web container on port 80.
 - The API gets `GAMES_SERVICE_URL=http://go-feed:4000` and `PREDICTOR_SERVICE_URL=http://predictor:5000`. It has no `DATABASE_URL`, so `/players/leaderboard` answers 503.
-- go-feed has no balldontlie key. It serves stored snapshots only, so games stop updating (details in the `home-infra` NBA README).
-- There are no CronJobs.
+- Without a balldontlie key, go-feed serves stored snapshots only, so games stop updating.
 
-### Build and deploy an image
+### Build an image
 
-Images are built in the cluster by `kubernetes/build/build.sh` in `home-infra`. The tag is the commit, so build from a clean checkout of `origin/main`:
+Build each image from the repo root, from a clean checkout of `origin/main`:
 
 ```sh
-kubernetes/build/build.sh nba/web <this checkout> <this checkout>/web/Dockerfile
-kubernetes/build/build.sh nba/api <this checkout> <this checkout>/api/Dockerfile.standalone
+docker build -f web/Dockerfile -t nba-web .
+docker build -f api/Dockerfile.standalone -t nba-api .
 ```
 
-The script prints `name@sha256:...`. Put it in `web.yaml` or `api.yaml` in `home-infra`, open a PR there, and Flux rolls it out.
-
-Check it: `kubectl -n nba get pods`, then `curl http://10.0.0.209/api/health`.
+Pin the image by digest in your deployment. Check it: `curl http://<web-host>/api/health`.
 
 ---
 

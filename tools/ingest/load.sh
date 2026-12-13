@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Load the raw archive into Postgres. Run on the NAS as root (sudo).
-# Usage: load.sh [endpoint ...]   (default: every folder under raw/)
+# Load the raw archive into Postgres. Run as root (sudo) on the machine that holds the data.
+# Usage: BASE=<data-folder> load.sh [endpoint ...]   (default: every folder under raw/)
 # Reloads each endpoint inside one transaction, so a failed load changes nothing.
 set -euo pipefail
-BASE=${BASE:-/volume1/docker/nba-data}
+BASE=${BASE:?set BASE to the data folder that holds ingest/ and archive/}
 DOCKER=${DOCKER:-/usr/local/bin/docker}
 PG=${PG:-nba-postgres}
 PSQL="$DOCKER exec -i $PG psql -v ON_ERROR_STOP=1 -U nba -d nba"

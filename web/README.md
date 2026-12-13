@@ -81,7 +81,7 @@ Build artifacts go to `web/dist`. A production build calls `/api` on its own ori
 
 ## Docker
 
-`web/Dockerfile` builds the app and serves it with Caddy (`web/Caddyfile`). Caddy forwards `/api/*` to `$API_UPSTREAM` (default `api:3000`) with the `/api` prefix removed. The image runs as uid 1000 and keeps Caddy state under `/tmp`. Build it from the repo root: `docker build -f web/Dockerfile -t nba-web .`. The cluster runs it as the `web` Deployment in namespace `nba`, behind 10.0.0.209. `web/tests/docker-smoke.test.sh` builds and checks it.
+`web/Dockerfile` builds the app and serves it with Caddy (`web/Caddyfile`). Caddy forwards `/api/*` to `$API_UPSTREAM` (default `api:3000`) with the `/api` prefix removed. The image runs as uid 1000 and keeps Caddy state under `/tmp`. Build it from the repo root: `docker build -f web/Dockerfile -t nba-web .`. `web/tests/docker-smoke.test.sh` builds and checks it.
 
 ## Status
 
