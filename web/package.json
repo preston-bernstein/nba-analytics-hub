@@ -1,6 +1,7 @@
 {
   "name": "@nba-analytics-hub/web",
   "version": "0.0.1",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "test": "vitest",
