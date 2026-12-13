@@ -50,7 +50,7 @@ Thumbs.db
 .env.local
 .env.*.local
 
-AGENTS.md
+# AGENTS.md is tracked on purpose
 CLAUDE.md
 docs-internal/
 debug-storybook.log
