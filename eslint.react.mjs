@@ -5,7 +5,9 @@ import boundaries from 'eslint-plugin-boundaries';
 import { plugin as shadcn } from '@shadcn/lint';
 
 const repoRoot = fileURLToPath(new URL('.', import.meta.url));
-const CLIENT_CODE = ['web/src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}'];
+// Every src folder except the server app. The server has no React and its own rules.
+const CLIENT_CODE = ['**/src/**/*.{ts,tsx}'];
+const SERVER_CODE = ['api/**'];
 const SPECS = ['**/*.spec.{ts,tsx}', '**/*.test.{ts,tsx}'];
 const SERVER_MESSAGE = 'Call the server from <feature>/api and use a TanStack Query hook.';
 const STORE_MESSAGE =
@@ -13,7 +15,8 @@ const STORE_MESSAGE =
 
 export const boundaryRules = [
   {
-    files: ['web/src/app/**/*.{ts,tsx}'],
+    files: CLIENT_CODE,
+    ignores: SERVER_CODE,
     plugins: { boundaries },
     settings: {
       'boundaries/elements': [
@@ -73,11 +76,19 @@ const STORE_PATHS = [
 export const dataRules = [
   {
     files: CLIENT_CODE,
+    ignores: SERVER_CODE,
     rules: { 'no-restricted-imports': ['error', { paths: STORE_PATHS }] },
   },
   {
     files: CLIENT_CODE,
-    ignores: ['web/src/app/*/api/**', 'web/src/app/shared/api/**', ...SPECS],
+    // The api folders and the package client folders are the server-state layer.
+    ignores: [
+      ...SERVER_CODE,
+      'web/src/app/*/api/**',
+      'web/src/app/shared/api/**',
+      'packages/*/src/client/**',
+      ...SPECS,
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -94,7 +105,7 @@ export const dataRules = [
 export const tailwindRules = [
   {
     files: CLIENT_CODE,
-    ignores: [...SPECS, '**/*.stories.tsx', 'packages/ui/src/lib/components/ui/**'],
+    ignores: [...SERVER_CODE, ...SPECS, '**/*.stories.tsx', 'packages/ui/src/lib/components/ui/**'],
     plugins: { shadcn },
     rules: {
       'shadcn/no-restyle': ['warn', { allow: ['layout'] }],

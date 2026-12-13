@@ -72,3 +72,36 @@ describe('react-frontend client state and styling', () => {
     expect(ids).toContain('shadcn/no-inline-styles');
   });
 });
+
+describe('react-frontend pack gate', () => {
+  // react-validate.sh resolves the config for the first src file it finds, which may be in a package.
+  it('sets the pack rules at error for a package src file', async () => {
+    const config = await eslint.calculateConfigForFile(
+      resolve(root, 'packages/config/src/env/index.ts')
+    );
+    const rules = config.rules ?? {};
+    const level = (rule: string) => (rules[rule] as unknown[] | undefined)?.[0];
+    for (const rule of [
+      'boundaries/element-types',
+      'boundaries/entry-point',
+      'no-restricted-imports',
+      'no-restricted-globals',
+    ]) {
+      expect([rule, level(rule)]).toEqual([rule, 2]);
+    }
+    const imports = JSON.stringify(rules['no-restricted-imports']);
+    for (const name of [
+      'redux',
+      '@reduxjs/toolkit',
+      'react-redux',
+      'jotai',
+      'recoil',
+      'mobx',
+      'mobx-react',
+      'axios',
+    ]) {
+      expect(imports).toContain(`"${name}"`);
+    }
+    expect(JSON.stringify(rules['no-restricted-globals'])).toContain('"fetch"');
+  });
+});
