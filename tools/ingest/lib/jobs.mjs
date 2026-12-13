@@ -6,7 +6,7 @@
 const FIRST_SEASON = 1946;
 const SEASON_TYPES = ['regular', 'playoffs'];
 
-export const SEASON_AVERAGE_TYPES = {
+const SEASON_AVERAGE_TYPES = {
   general: ['base', 'advanced', 'usage', 'scoring', 'defense', 'misc'],
   clutch: ['advanced', 'base', 'misc', 'scoring', 'usage'],
   defense: [
@@ -48,7 +48,7 @@ export const SEASON_AVERAGE_TYPES = {
   shotdashboard: ['overall', 'pullups', 'catch_and_shoot', 'less_than_10_ft'],
 };
 
-export const TEAM_SEASON_AVERAGE_TYPES = {
+const TEAM_SEASON_AVERAGE_TYPES = {
   general: ['base', 'advanced', 'scoring', 'misc', 'opponent', 'defense', 'violations'],
   clutch: ['base', 'advanced', 'misc', 'scoring'],
   shooting: ['by_zone_base', 'by_zone_opponent', '5ft_range_base', '5ft_range_opponent'],

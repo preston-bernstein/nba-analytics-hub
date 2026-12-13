@@ -112,7 +112,6 @@
     }
   },
   "dependencies": {
-    "@nba-analytics-hub/config": "0.0.1",
     "@nba-analytics-hub/games": "0.0.1",
     "@nba-analytics-hub/platform": "0.0.1",
     "@nba-analytics-hub/players": "0.0.1",

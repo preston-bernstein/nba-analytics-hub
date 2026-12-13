@@ -29,8 +29,6 @@ export function csvLine(r) {
   return [r.jobKey, r.page, r.row, r.fetchedAt, r.url, json].map(quote).join(',') + '\n';
 }
 
-export const COLUMNS = '(job_key, page_no, row_no, fetched_at, source_url, data)';
-
 export function createTableSql(endpoint) {
   const table = tableName(endpoint);
   return [

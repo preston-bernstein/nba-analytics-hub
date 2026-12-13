@@ -85,5 +85,8 @@
     "@tanstack/react-table": "^8.21.3",
     "lucide-react": "^1.66.0",
     "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1"
   }
 }
