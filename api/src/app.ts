@@ -1,6 +1,7 @@
 import express, { type Express } from 'express';
 import cors from 'cors';
 import { registerHealthRoutes } from './platform/health.js';
+import { recordRequest, registerMetricsRoutes } from './platform/metrics.js';
 import { registerGamesRoutes } from './games/games.js';
 import { registerPredictRoutes } from './prediction/predict.js';
 import { registerDocsRoutes } from './platform/docs.js';
@@ -10,6 +11,7 @@ import { createPoolFromEnv } from './platform/db.js';
 
 export const app: Express = express();
 
+app.use(recordRequest);
 app.use(express.json());
 app.use(
   cors({
@@ -25,6 +27,7 @@ app.use(
 
 registerDocsRoutes(app);
 registerHealthRoutes(app);
+registerMetricsRoutes(app);
 registerGamesRoutes(app);
 registerPredictRoutes(app);
 const pool = createPoolFromEnv();
