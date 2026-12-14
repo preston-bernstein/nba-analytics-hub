@@ -2,10 +2,16 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 const eslint = new ESLint({ cwd: root, overrideConfigFile: resolve(root, 'eslint.config.mjs') });
+
+// The first lint call loads the whole ESLint config. With shuffled test order, whichever test runs first paid
+// that cost inside its own 5 second limit, so warm it once here with a longer hook limit.
+beforeAll(async () => {
+  await eslint.lintText('export {};\n', { filePath: resolve(root, 'web/src/app/warm.ts') });
+}, 120_000);
 
 async function ruleIds(file: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath: resolve(root, file) });
