@@ -4,7 +4,11 @@ import type {
   LeaderboardPage,
   LeaderboardQuery,
 } from '@nba-analytics-hub/players';
-import { type SeasonAverageItem, leaderboardJobKey, toLeaderboardRow } from '../core/seasonAverages.js';
+import {
+  type SeasonAverageItem,
+  leaderboardJobKey,
+  toLeaderboardRow,
+} from '../core/seasonAverages.js';
 
 export interface LeaderboardRepo {
   list(query: LeaderboardQuery): Promise<LeaderboardPage>;
