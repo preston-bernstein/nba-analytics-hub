@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const ci = readFileSync(resolve(__dirname, '../../.github/workflows/ci.yml'), 'utf8');
 const job = (name: string): string => {
   const start = ci.indexOf(`\n  ${name}:`);
-  expect(start, `job ${name} exists`).toBeGreaterThan(-1);
+  expect(start > -1).toBe(true);
   const next = ci.slice(start + 1).search(/\n {2}[a-z][\w-]*:\n/);
   return next === -1 ? ci.slice(start) : ci.slice(start, start + 1 + next);
 };
@@ -35,7 +35,7 @@ describe('CI image scan job', () => {
 
   it('keeps every action pinned to a full commit SHA', () => {
     for (const m of ci.matchAll(/uses:\s*(\S+)@(\S+)/g)) {
-      expect(m[2], m[1]).toMatch(/^[0-9a-f]{40}$/);
+      expect(`${m[1]}@${m[2]}`).toMatch(/@[0-9a-f]{40}$/);
     }
   });
 });

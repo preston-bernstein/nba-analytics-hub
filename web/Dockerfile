@@ -14,7 +14,21 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 RUN npx vite build --config web/vite.config.ts
 
+# The caddy image still ships klauspost/compress 1.20.1 and x/net 0.60.0, which have fixed HIGH findings. Rebuild the
+# same caddy release with the fixed versions of those two modules, until the image catches up.
+FROM golang:1.26-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS caddy-build
+WORKDIR /src
+ENV CGO_ENABLED=0
+RUN go mod init caddybuild \
+  && printf 'package main\n\nimport (\n\tcaddycmd "github.com/caddyserver/caddy/v2/cmd"\n\t_ "github.com/caddyserver/caddy/v2/modules/standard"\n)\n\nfunc main() { caddycmd.Main() }\n' > main.go \
+  && go get github.com/caddyserver/caddy/v2@v2.11.9 github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.62.0 \
+  && go mod tidy \
+  && go build -trimpath -o /out/caddy .
+
 FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+# A base digest lags the fixes, and the image scan fails on any fixable HIGH finding.
+RUN apk upgrade --no-cache
+COPY --from=caddy-build /out/caddy /usr/bin/caddy
 COPY web/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/web/dist /srv
 # API_UPSTREAM is the API's host:port on the Docker network.
