@@ -97,12 +97,6 @@
           "watch": false
         }
       },
-      "docker:build": {
-        "dependsOn": [
-          "build",
-          "prune"
-        ]
-      },
       "test": {
         "executor": "nx:run-commands",
         "options": {
