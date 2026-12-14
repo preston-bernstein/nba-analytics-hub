@@ -20,9 +20,10 @@
     "lib": ["es2022", "dom"],
 
     // for shadcn-style "@/..." imports inside ui
+    "baseUrl": "./src",
     "paths": {
-      "@/lib/*": ["./src/lib/*"],
-      "@/components/*": ["./src/lib/components/*"]
+      "@/lib/*": ["lib/*"],
+      "@/components/*": ["lib/components/*"]
     }
   },
   "exclude": [

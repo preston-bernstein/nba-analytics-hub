@@ -3,7 +3,7 @@
 // Options: core and edge are path regexes; features is an optional regex with one capture, the feature name;
 // corePackages is an optional regex for packages the core may import (pure helpers only).
 
-const WORKSPACE_TSCONFIG = 'tsconfig.depcruise.json';
+const WORKSPACE_TSCONFIG = 'tsconfig.base.json';
 const LOCAL_TYPES = [
   'local',
   'localmodule',

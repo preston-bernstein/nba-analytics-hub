@@ -5,5 +5,5 @@ const { contract } = require('../../.dependency-cruiser.base.cjs');
 module.exports = contract({
   core: '^src/core/',
   edge: '^src/env/',
-  tsconfig: '../../tsconfig.depcruise.json',
+  tsconfig: '../../tsconfig.base.json',
 });

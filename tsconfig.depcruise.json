@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.base.json",
-  "//": "The dependency checker reads path aliases only through baseUrl. TypeScript 6 deprecates it, so only this file keeps it.",
-  "compilerOptions": {
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0"
-  }
-}
