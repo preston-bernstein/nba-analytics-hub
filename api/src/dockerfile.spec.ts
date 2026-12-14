@@ -43,6 +43,10 @@ describe('api/Dockerfile.standalone', () => {
     for (const image of images) expect(image).toContain('@sha256:');
   });
 
+  it('removes the npm that ships in the node base image, which the runtime never runs', () => {
+    expect(read(file)).toMatch(/rm -rf[^\n]*\/usr\/local\/lib\/node_modules\/npm/);
+  });
+
   it('runs as a numeric non-root user', () => {
     const user = finalUser(read(file));
     expect(user).toMatch(/^[1-9]\d*(:\d+)?$/);
@@ -103,5 +107,16 @@ describe('web/Dockerfile', () => {
     expect(finalUser(text)).toMatch(/^[1-9]\d*(:\d+)?$/);
     expect(text).toMatch(/XDG_CONFIG_HOME=\/tmp\//);
     expect(text).toMatch(/XDG_DATA_HOME=\/tmp\//);
+  });
+
+  it('upgrades the OS packages so a lagging base digest holds no fixable HIGH finding', () => {
+    expect(read(file)).toMatch(/^RUN apk upgrade --no-cache/m);
+  });
+
+  it('rebuilds caddy with fixed klauspost/compress and x/net, which the caddy image still ships old', () => {
+    const text = read(file);
+    expect(text).toMatch(/go get [^\n]*github\.com\/klauspost\/compress@v1\.20\.[2-9]/);
+    expect(text).toMatch(/go get [^\n]*golang\.org\/x\/net@v0\.(6[2-9]|[7-9]\d)/);
+    expect(text).toMatch(/COPY --from=\S+ \/out\/caddy \/usr\/bin\/caddy/);
   });
 });

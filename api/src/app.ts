@@ -8,11 +8,15 @@ import { registerDocsRoutes } from './platform/docs.js';
 import { registerPlayersRoutes } from './players/players.js';
 import { createPgLeaderboardRepo } from './players/pgLeaderboardRepo.js';
 import { createPoolFromEnv } from './platform/db.js';
+import { createRateLimiter, rateLimitFromEnv } from './platform/rateLimit.js';
 
 export const app: Express = express();
 
 app.use(recordRequest);
-app.use(express.json());
+// Probes and scrapes come from inside the cluster on a timer, so they never count against a client.
+app.use(createRateLimiter(rateLimitFromEnv(), ['/health', '/metrics']));
+// The routes take no JSON body, so a small cap is enough.
+app.use(express.json({ limit: '16kb' }));
 app.use(
   cors({
     origin: [
