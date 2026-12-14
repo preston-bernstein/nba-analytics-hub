@@ -20,15 +20,14 @@
     "types": ["vitest/globals", "node"],
     "customConditions": ["@nba-analytics-hub/source"],
 
-    "baseUrl": ".",
     "paths": {
-      "@nba-analytics-hub/platform": ["packages/platform/src/index.ts"],
-      "@nba-analytics-hub/games": ["packages/games/src/index.ts"],
-      "@nba-analytics-hub/prediction": ["packages/prediction/src/index.ts"],
-      "@nba-analytics-hub/players": ["packages/players/src/index.ts"],
-      "@nba-analytics-hub/config": ["packages/config/src/index.ts"],
-      "@nba-analytics-hub/testing": ["packages/testing/src/index.ts"],
-      "@nba-analytics-hub/ui": ["packages/ui/src/index.ts"]
+      "@nba-analytics-hub/platform": ["./packages/platform/src/index.ts"],
+      "@nba-analytics-hub/games": ["./packages/games/src/index.ts"],
+      "@nba-analytics-hub/prediction": ["./packages/prediction/src/index.ts"],
+      "@nba-analytics-hub/players": ["./packages/players/src/index.ts"],
+      "@nba-analytics-hub/config": ["./packages/config/src/index.ts"],
+      "@nba-analytics-hub/testing": ["./packages/testing/src/index.ts"],
+      "@nba-analytics-hub/ui": ["./packages/ui/src/index.ts"]
     }
   }
 }

@@ -186,6 +186,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run core logic gate
+        run: PATH="$PWD/node_modules/.bin:$PATH" bash scripts/core-logic-validate.sh
+
       - name: Run JavaScript gate
         run: bash scripts/js-validate.sh
 

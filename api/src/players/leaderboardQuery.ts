@@ -6,7 +6,7 @@ import {
   SORT_COLUMNS,
 } from '@nba-analytics-hub/players';
 import type { LeaderboardQuery } from '@nba-analytics-hub/players';
-import { type Parsed, parseEnum, parseInteger } from '../platform/queryParams.js';
+import { type Parsed, parseEnum, parseInteger } from '../core/queryParams.js';
 import { queryString } from '../platform/routeHandling.js';
 
 const LAST_SEASON = 2100;

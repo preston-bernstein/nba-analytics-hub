@@ -1,0 +1,3 @@
+. # npm workspace root, no source of its own; each project carries its own contract
+packages/testing # test helper package (mock fetch), no app code
+web-e2e # Playwright end-to-end tests only, no app code

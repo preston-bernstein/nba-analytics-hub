@@ -56,3 +56,6 @@ docs-internal/
 debug-storybook.log
 **/storybook-static/
 .fallow/
+reports/
+.stryker-tmp/
+stryker-setup-*.js
