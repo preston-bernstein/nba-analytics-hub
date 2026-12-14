@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '@nba-analytics-hub/platform';
 import type {
   PredictorServiceErrorResponse,
   PredictorServicePredictQuery,
@@ -27,7 +28,7 @@ export function createPredictorServiceClient(
         url.searchParams.set('date', query.date);
       }
 
-      const res = await fetch(url.toString());
+      const res = await fetchWithTimeout(url.toString());
 
       if (res.ok) {
         return (await res.json()) as PredictorServicePredictResponse;

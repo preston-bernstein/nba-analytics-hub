@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from './fetchWithTimeout.js';
+
 /** A non-ok answer from an upstream service. Keeps the status so callers can pass a 4xx on. */
 export class UpstreamStatusError extends Error {
   constructor(
@@ -28,7 +30,7 @@ export async function fetchJson<T>(
 ): Promise<T> {
   const url = typeof path === 'string' ? new URL(path, baseUrl) : path;
 
-  const res = await fetch(url.toString(), init);
+  const res = await fetchWithTimeout(url.toString(), init);
   if (!res.ok) {
     throw new UpstreamStatusError(errPrefix, res.status, await readUpstreamMessage(res));
   }

@@ -147,3 +147,15 @@ describe('createPredictorServiceClient', () => {
     );
   });
 });
+
+describe('predictor service client timeout', () => {
+  it('sends an abort signal with the predict call', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    await createPredictorServiceClient({ baseUrl: BASE_URL }).predict({
+      home: 'BOS',
+      away: 'LAL',
+    });
+    const init = fetchMock.mock.calls.at(-1)?.[1] as RequestInit | undefined;
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+});

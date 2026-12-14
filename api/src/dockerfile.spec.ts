@@ -9,22 +9,11 @@ const fromLines = (text: string): string[] =>
   [...text.matchAll(/^FROM\s+(\S+)/gm)].map((m) => m[1] ?? '');
 const finalUser = (text: string): string | undefined =>
   [...text.matchAll(/^USER\s+(\S+)/gm)].map((m) => m[1]).at(-1);
-const workspacePackages = (text: string): string[] =>
-  [...text.matchAll(/workspace_modules\/@nba-analytics-hub\/([\w-]+)/g)]
-    .map((m) => m[1] ?? '')
-    .toSorted();
 
-// The image installs the workspace modules that `nx docker:build` copies into dist.
-// A name here that is not an api dependency made the image build fail with ENOENT.
-describe('api Dockerfiles', () => {
-  const pkg = JSON.parse(read('api/package.json')) as { dependencies: Record<string, string> };
-  const declared = Object.keys(pkg.dependencies)
-    .filter((name) => name.startsWith('@nba-analytics-hub/'))
-    .map((name) => name.split('/')[1])
-    .toSorted();
-
-  it('api/Dockerfile installs exactly the workspace packages the api depends on', () => {
-    expect(workspacePackages(read('api/Dockerfile'))).toEqual(declared);
+// The old Nx-generated api/Dockerfile ran as root off an unpinned image. Only Dockerfile.standalone is kept.
+describe('legacy api/Dockerfile', () => {
+  it('is gone', () => {
+    expect(existsSync(resolve(root, 'api/Dockerfile'))).toBe(false);
   });
 });
 
