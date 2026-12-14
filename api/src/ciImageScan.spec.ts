@@ -11,9 +11,9 @@ const job = (name: string): string => {
 };
 
 // T13: each built image is scanned, and a fixable CRITICAL or HIGH finding fails the build.
-describe('CI image scan job', () => {
-  const scan = () => job('image-scan');
+const scan = (): string => job('image-scan');
 
+describe('CI image scan job', () => {
   it('builds both images and scans them with trivy', () => {
     expect(scan()).toContain('api/Dockerfile.standalone');
     expect(scan()).toContain('web/Dockerfile');

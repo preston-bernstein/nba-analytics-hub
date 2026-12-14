@@ -48,15 +48,15 @@ describe('rateLimitFromEnv', () => {
   });
 });
 
-describeIfSockets('createRateLimiter', () => {
-  function appWith(burst: number) {
-    const app = express();
-    app.use(createRateLimiter({ ratePerMinute: 60, burst, now: () => 0 }, ['/health', '/metrics']));
-    app.get('/games', (_req, res) => res.json({ ok: true }));
-    app.get('/health', (_req, res) => res.send('ok'));
-    return app;
-  }
+function appWith(burst: number) {
+  const app = express();
+  app.use(createRateLimiter({ ratePerMinute: 60, burst, now: () => 0 }, ['/health', '/metrics']));
+  app.get('/games', (_req, res) => res.json({ ok: true }));
+  app.get('/health', (_req, res) => res.send('ok'));
+  return app;
+}
 
+describeIfSockets('createRateLimiter', () => {
   it('answers 429 with Retry-After once the burst is spent', async () => {
     const app = appWith(2);
     const codes: number[] = [];
