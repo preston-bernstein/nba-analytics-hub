@@ -9,6 +9,7 @@ An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboar
 - Test: `npm run test:all`. One project: `npm run test:api`, `npm run test:web`, `npm run test:ui`.
 - Lint: `npm run lint:all`. Format check: `npm run format:check`. Unused code: `npm run knip`.
 - Serve: `npx nx serve api` and `npx nx serve web`. Web with mock data: `npm run serve:web:mocks`.
+- The dependency gate: `PATH="$PWD/node_modules/.bin:$PATH" bash scripts/core-logic-validate.sh`. Each project has `.dependency-cruiser.cjs`. Core is `domain` and `types` in the packages, `src/core` in `api` and `web`, `src/lib/formatting` in `ui`. Edges are clients, routes, React and framework code. Edges import core, never the reverse.
 - The gates: `bash scripts/gates.sh run core docker shell gha writing logging`, then `bash scripts/js-validate.sh` and `bash scripts/ts-validate.sh`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
 - Never commit with `--no-verify`.
 

@@ -3,13 +3,13 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "baseUrl": ".",
     "outDir": "dist",
     "rootDir": "src",
     "composite": true,
     "tsBuildInfoFile": "dist/tsconfig.lib.tsbuildinfo",
     "emitDeclarationOnly": false,
     "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
     "types": ["node"],
     "noEmit": false
   },

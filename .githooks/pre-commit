@@ -2,4 +2,6 @@
 # Shared pre-commit hook. Run once per clone: git config core.hooksPath .githooks
 # Pack: core, rule core-one-gate. CI must run the same gate, because a hook can be skipped.
 set -euo pipefail
-exec bash "$(git rev-parse --show-toplevel)/scripts/gates.sh" run core
+ROOT="$(git rev-parse --show-toplevel)"
+bash "$ROOT/scripts/gates.sh" run core
+PATH="$ROOT/node_modules/.bin:$PATH" bash "$ROOT/scripts/core-logic-validate.sh"

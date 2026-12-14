@@ -21,6 +21,7 @@
     "customConditions": ["@nba-analytics-hub/source"],
 
     "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
     "paths": {
       "@nba-analytics-hub/platform": ["packages/platform/src/index.ts"],
       "@nba-analytics-hub/games": ["packages/games/src/index.ts"],

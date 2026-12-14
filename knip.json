@@ -3,7 +3,12 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/*.mjs", "tools/*.{mjs,js}", "tools/ingest/{run,load}.mjs", "eslint.*.mjs"],
-      "project": ["scripts/**", "tools/**"]
+      "project": ["scripts/**", "tools/**"],
+      "ignoreDependencies": [
+        "@stryker-mutator/core",
+        "@stryker-mutator/vitest-runner",
+        "dependency-cruiser"
+      ]
     },
     "api": {
       "entry": ["src/main.ts"],

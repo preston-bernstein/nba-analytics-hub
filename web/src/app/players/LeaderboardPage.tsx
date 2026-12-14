@@ -1,7 +1,7 @@
 import { LeaderboardFilters } from './components/LeaderboardFilters';
 import { LeaderboardTable } from './components/LeaderboardTable';
 import { usePlayersStore } from './stores/usePlayersStore';
-import { seasonOptions } from './lib/seasons';
+import { seasonOptions } from '../../core/seasons';
 
 const SEASONS = seasonOptions();
 
