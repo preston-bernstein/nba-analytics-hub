@@ -19,3 +19,6 @@ docs
 .core-baseline.json
 
 # Vendored Vale styles from the writing pack
+
+# Copied from the javascript-node pack; update by copying, never by editing.
+scripts/package-check.mjs

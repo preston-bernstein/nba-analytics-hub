@@ -17,13 +17,14 @@ export default defineConfig({
     },
   },
   test: {
+    sequence: { shuffle: true },
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
     watch: false,
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'lcov', 'html'],
+      reporter: ['text', 'lcov', 'html', 'json'],
       reportsDirectory: './coverage',
       exclude: [
         'dist/**',

@@ -4,7 +4,7 @@ import type { Express, NextFunction, Request, Response } from 'express';
 // The label is the route template, never the raw path, so a path with an id cannot make a new series per request.
 const BUCKETS_SECONDS = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
 const UNMATCHED = 'unmatched';
-export const METRICS_PATH = '/metrics';
+const METRICS_PATH = '/metrics';
 
 interface Latency {
   buckets: number[];
@@ -59,7 +59,7 @@ function latencyLines(): string[] {
   return lines;
 }
 
-export function renderMetrics(): string {
+function renderMetrics(): string {
   const lines = [
     '# HELP nba_api_http_requests_total HTTP requests by method, route template and status.',
     '# TYPE nba_api_http_requests_total counter',

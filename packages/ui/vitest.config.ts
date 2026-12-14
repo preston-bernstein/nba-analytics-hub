@@ -19,12 +19,13 @@ export default defineConfig({
   },
   plugins: [tsconfigPaths()],
   test: {
+    sequence: { shuffle: true },
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'lcov', 'html'],
+      reporter: ['text', 'lcov', 'html', 'json'],
       reportsDirectory: './coverage',
       lines: 80,
       functions: 80,

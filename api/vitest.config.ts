@@ -20,13 +20,14 @@ export default defineConfig({
   },
   plugins: [tsconfigPaths()],
   test: {
+    sequence: { shuffle: true },
     globals: true,
     environment: 'node',
     include: socketsAvailable ? ['src/**/*.spec.ts'] : [],
     passWithNoTests: true,
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'lcov', 'html'],
+      reporter: ['text', 'lcov', 'html', 'json'],
       reportsDirectory: './coverage',
       exclude: [
         'dist/**',
