@@ -21,10 +21,10 @@ describeIfSockets('GET /metrics', () => {
   });
 
   it('labels an unknown path as unmatched, never by its raw path', async () => {
-    await request(app).get('/no/such/path/4242');
+    await request(app).get('/no/such/path/secret-entity');
     const res = await request(app).get('/metrics');
 
-    expect(res.text).not.toContain('4242');
+    expect(res.text).not.toContain('secret-entity');
     expect(res.text).toContain('route="unmatched"');
   });
 
