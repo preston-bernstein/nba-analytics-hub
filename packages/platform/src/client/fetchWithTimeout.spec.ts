@@ -15,7 +15,9 @@ function hangUntilAborted(_url: string, init?: RequestInit): Promise<Response> {
 describe('fetchWithTimeout', () => {
   it('aborts a call that does not answer in time', async () => {
     fetchMock.mockImplementation(hangUntilAborted);
-    await expect(fetchWithTimeout('https://x.test/', undefined, 20)).rejects.toMatchObject({ name: 'TimeoutError' });
+    await expect(fetchWithTimeout('https://x.test/', undefined, 20)).rejects.toMatchObject({
+      name: 'TimeoutError',
+    });
   });
 
   it('still honors a signal the caller passes', async () => {
