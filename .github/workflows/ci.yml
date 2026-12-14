@@ -119,6 +119,46 @@ jobs:
       - name: Build and smoke-test the web container
         run: bash web/tests/docker-smoke.test.sh
 
+  # T13: scan each built image. A fixable CRITICAL or HIGH finding fails the job. Unfixed ones are not actionable.
+  image-scan:
+    name: ${{ matrix.image }} image scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            dockerfile: api/Dockerfile.standalone
+          - image: web
+            dockerfile: web/Dockerfile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned trivy
+        run: |
+          bash scripts/gates.sh install docker
+          bundle="$(bash scripts/gates.sh path)"
+          echo "$(dirname "$bundle")/tools-$(basename "$bundle")/bin" >> "$GITHUB_PATH"
+
+      - name: Build image
+        env:
+          IMAGE: ${{ matrix.image }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: docker build -f "$DOCKERFILE" -t "nba-hub-$IMAGE:scan" .
+
+      - name: Scan image
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: >
+          trivy image --ignore-unfixed --severity CRITICAL,HIGH --exit-code 1
+          --no-progress "nba-hub-$IMAGE:scan"
+
   # One job per tool-based pack gate. Each runs the vendored script, the same
   # command developers run. The tools come from hash-locked files.
   pack-gates:
