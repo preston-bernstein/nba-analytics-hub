@@ -46,9 +46,13 @@ function latencyLines(): string[] {
   const lines: string[] = [];
   for (const [route, entry] of latency) {
     BUCKETS_SECONDS.forEach((le, i) => {
-      lines.push(`nba_api_http_request_duration_seconds_bucket{route="${route}",le="${le}"} ${entry.buckets[i]}`);
+      lines.push(
+        `nba_api_http_request_duration_seconds_bucket{route="${route}",le="${le}"} ${entry.buckets[i]}`
+      );
     });
-    lines.push(`nba_api_http_request_duration_seconds_bucket{route="${route}",le="+Inf"} ${entry.count}`);
+    lines.push(
+      `nba_api_http_request_duration_seconds_bucket{route="${route}",le="+Inf"} ${entry.count}`
+    );
     lines.push(`nba_api_http_request_duration_seconds_sum{route="${route}"} ${entry.sum}`);
     lines.push(`nba_api_http_request_duration_seconds_count{route="${route}"} ${entry.count}`);
   }
@@ -61,7 +65,9 @@ export function renderMetrics(): string {
     '# TYPE nba_api_http_requests_total counter',
   ];
   for (const [key, value] of requests) lines.push(`nba_api_http_requests_total{${key}} ${value}`);
-  lines.push('# HELP nba_api_http_request_duration_seconds HTTP request latency by route template.');
+  lines.push(
+    '# HELP nba_api_http_request_duration_seconds HTTP request latency by route template.'
+  );
   lines.push('# TYPE nba_api_http_request_duration_seconds histogram');
   return [...lines, ...latencyLines()].join('\n') + '\n';
 }

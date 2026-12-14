@@ -12,8 +12,12 @@ describeIfSockets('GET /metrics', () => {
 
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('text/plain');
-    expect(res.text).toContain('nba_api_http_requests_total{method="GET",route="/health",status="200"}');
-    expect(res.text).toContain('nba_api_http_request_duration_seconds_bucket{route="/health",le="+Inf"}');
+    expect(res.text).toContain(
+      'nba_api_http_requests_total{method="GET",route="/health",status="200"}'
+    );
+    expect(res.text).toContain(
+      'nba_api_http_request_duration_seconds_bucket{route="/health",le="+Inf"}'
+    );
   });
 
   it('labels an unknown path as unmatched, never by its raw path', async () => {
