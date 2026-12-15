@@ -68,7 +68,7 @@ for (const [where, text] of [
 
 test('every unwired pack has a reason', () => {
   const unwired = Object.keys(STEP_OF).filter((p) => STEP_OF[p] === null);
-  assert.deepEqual(unwired.sort(), Object.keys(NOT_WIRED).sort());
+  assert.deepEqual(unwired.toSorted(), Object.keys(NOT_WIRED).toSorted());
 });
 
 test('react-frontend rules load into the ESLint config', () => {
