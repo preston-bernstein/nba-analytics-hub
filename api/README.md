@@ -16,7 +16,9 @@ All routes are root-mounted. In the cluster, the web proxy strips `/api` before 
 - `GET /players/leaderboard` – season averages, see below.
 - `GET /api/docs` – Swagger UI. `GET /api/docs/openapi.yaml` – the spec (`docs/api/openapi.yaml`, which lists `/health`, `/games` and `/predict` only).
 
-An upstream failure gives 502. An upstream 4xx is passed on.
+An upstream failure gives 502. An upstream 4xx is passed on. Every outbound call aborts after 10 seconds. The JSON body cap is 16 KiB.
+
+Every route except `/health` and `/metrics` is rate limited per client address: 300 requests a minute with a burst of 60 by default. Over the limit gives `429` with `Retry-After`. The limiter reads the socket peer, never `X-Forwarded-For`, so behind one proxy all callers share one bucket.
 
 ## Environment
 
@@ -27,6 +29,8 @@ An upstream failure gives 502. An upstream 4xx is passed on.
 | `GAMES_SERVICE_URL` | `http://localhost:4000` | Go games service (`go-feed` in the cluster). |
 | `PREDICTOR_SERVICE_URL` | `http://localhost:5000` | Python predictor. |
 | `DATABASE_URL` | none | Postgres for the leaderboard. |
+| `API_RATE_PER_MINUTE` | `300` | Requests a minute per client address. |
+| `API_RATE_BURST` | `60` | Burst size per client address. |
 
 `.env` is read at start (`dotenv`). Copy `.env.example`.
 
@@ -52,8 +56,6 @@ Route tests open sockets. Set `ALLOW_SOCKET_TESTS=false` on runners that block t
 
 ## Docker
 
-There are two Dockerfiles:
-
-- `Dockerfile.standalone` builds from a clean checkout and runs as uid 1000. Deployments use it. Build it from the repo root: `docker build -f api/Dockerfile.standalone .`.
+`api/Dockerfile.standalone` is the only API Dockerfile. It builds from a clean checkout and runs as uid 1000. Build it from the repo root: `docker build -f api/Dockerfile.standalone .`.
 
 The API writes nothing outside `/tmp`.

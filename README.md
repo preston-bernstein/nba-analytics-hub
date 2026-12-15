@@ -96,7 +96,7 @@ Pin the image by digest in your deployment. Check it: `curl http://<web-host>/ap
 
 ## Local Development
 ```sh
-# setup (.nvmrc pins Node 22; CI runs 20; engines allow >=20)
+# setup (.nvmrc pins Node 22; engines allow >=20)
 nvm use
 npm ci
 
@@ -117,12 +117,13 @@ npm run test:all
 ```
 - `npx nx serve api` needs a games service on `localhost:4000` and a predictor on `localhost:5000`. To use others, set `GAMES_SERVICE_URL` and `PREDICTOR_SERVICE_URL`. Copy `.env.example` to `.env`.
 - In dev, the web app calls `http://localhost:3000` unless `VITE_API_BASE_URL` is set. In a production build it calls `/api` on its own origin.
+- The API limits each client address to 300 requests a minute (burst 60), and every outbound call times out after 10 seconds. See `api/README.md`.
 - API route specs open sockets. Set `ALLOW_SOCKET_TESTS=false` only on runners that block them.
 - API Vitest resolves workspace packages from source, so no prebuild is needed.
 
 ### Gates
 
-CI also runs the shared gates fetched by `scripts/gates.sh` at the version in `.gates-pin`: core, docker, shell, gha, writing and logging. `scripts/js-validate.sh` and `scripts/ts-validate.sh` run the JavaScript and TypeScript gates. Run one with `bash scripts/gates.sh run <gate>`. Set up the pre-commit hook once per clone: `git config core.hooksPath .githooks`.
+CI runs most jobs on Node 20 and the `node-gates` job on Node 22. It builds the api and web images and scans each with a pinned trivy (`image-scan`; a fixable CRITICAL or HIGH finding fails). It also runs the shared gates fetched by `scripts/gates.sh` at the version in `.gates-pin`: core, docker, shell, gha, writing and logging. `scripts/js-validate.sh` and `scripts/ts-validate.sh` run the JavaScript and TypeScript gates. Run one with `bash scripts/gates.sh run <gate>`. Set up the pre-commit hook once per clone: `git config core.hooksPath .githooks`.
 
 ---
 
