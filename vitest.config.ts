@@ -1,10 +1,19 @@
 import { defineConfig } from 'vitest/config';
 
-// Root run: `vitest run` reads vitest.workspace.ts for the projects. Shuffle and the coverage report
-// are set here because the workspace projects cannot set the report. Pack rules ts-shuffled-tests and
+// Root run: `vitest run` reads the `projects` list below. Shuffle and the coverage report
+// are set here because the projects cannot set the report. Pack rules ts-shuffled-tests and
 // ts-changed-line-coverage read this file and coverage/coverage-final.json.
 export default defineConfig({
   test: {
+    projects: [
+      'api/vitest.config.ts',
+      'packages/ui/vitest.config.ts',
+      'packages/platform/vitest.config.ts',
+      'packages/games/vitest.config.ts',
+      'packages/prediction/vitest.config.ts',
+      'packages/players/vitest.config.ts',
+      'packages/config/vitest.config.ts',
+    ],
     sequence: { shuffle: true },
     coverage: {
       enabled: true,

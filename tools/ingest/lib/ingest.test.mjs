@@ -212,7 +212,8 @@ test('buildJobs phase 1 adds per-period stats jobs and DFS slates', () => {
     periods.map((j) => j.params.period),
     [1, 2, 3, 4, 5, 6, 7]
   );
-  assert.equal(periods[0].key, 'season-2024_period-1');
+  const expectedFirst = 'season-2024_period-1';
+  assert.equal(periods[0].key, expectedFirst);
   assert.ok(jobs.some((j) => j.endpoint === 'dfs_slates'));
 });
 

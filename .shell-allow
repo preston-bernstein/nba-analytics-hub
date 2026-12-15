@@ -1,3 +1,0 @@
-# <glob> <reason>. Vendored pack gate scripts stay byte-identical to the pack so they can be diffed against it.
-scripts/js-validate.sh vendored unchanged from the javascript-node pack
-scripts/ts-validate.sh vendored unchanged from the typescript pack

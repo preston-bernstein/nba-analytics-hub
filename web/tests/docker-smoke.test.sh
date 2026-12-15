@@ -38,9 +38,9 @@ fail() {
   exit 1
 }
 
-curl -fsS "http://$host:$port/" | grep -q '<div id="root">' \
+grep -q '<div id="root">' <<<"$(curl -fsS "http://$host:$port/")" \
   || fail "/ did not serve index.html"
-curl -fsS "http://$host:$port/some/route" | grep -q '<div id="root">' \
+grep -q '<div id="root">' <<<"$(curl -fsS "http://$host:$port/some/route")" \
   || fail "deep link did not fall back to index.html"
 body="$(curl -fsS "http://$host:$port/api/health")"
 [ "$body" = "stub-api-ok" ] || fail "/api/health was not proxied (got: $body)"
@@ -48,7 +48,7 @@ body="$(curl -fsS "http://$host:$port/api/health")"
 # The built app must call /api on its own origin in production.
 js="$(curl -fsS "http://$host:$port/" | grep -oE '/assets/index-[^"]+\.js' | head -1)"
 [ -n "$js" ] || fail "no JS bundle linked from index.html"
-curl -fsS "http://$host:$port$js" | grep -q '"/api"' \
+grep -q '"/api"' <<<"$(curl -fsS "http://$host:$port$js")" \
   || fail "built app does not use the /api base path"
 
 echo "PASS: web container smoke test"

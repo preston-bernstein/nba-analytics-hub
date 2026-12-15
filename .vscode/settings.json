@@ -6,7 +6,7 @@
 
   "vitest.enable": true,
 
-  "vitest.workspaceConfig": "vitest.workspace.ts",
+  "vitest.workspaceConfig": "vitest.config.ts",
 
   "vitest.maximumConfigs": 10
 }

@@ -1,5 +1,5 @@
 // The ESLint config every published library in packages/ uses.
-import baseConfig from './eslint.config.mjs';
+import baseConfig from '../../eslint.config.mjs';
 
 export default [
   ...baseConfig,

@@ -1,9 +1,9 @@
 import nx from '@nx/eslint-plugin';
 import tseslint from 'typescript-eslint';
-import { boundaryRules, dataRules, tailwindRules } from './eslint.react.mjs';
+import { boundaryRules, dataRules, tailwindRules } from './tools/eslint/react.mjs';
 
 // oxlint does the general linting (see .oxlintrc.json).
-// ESLint runs the Nx workspace rules and the react-frontend pack rules (eslint.react.mjs),
+// ESLint runs the Nx workspace rules and the react-frontend pack rules (tools/eslint/react.mjs),
 // which oxlint does not have.
 export default [
   ...nx.configs['flat/base'],
