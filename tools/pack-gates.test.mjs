@@ -85,6 +85,6 @@ test('every pack preflight reports is in the table', { skip: !existsSync(preflig
   assert.ok(used.length > 0);
   assert.deepEqual(
     used.filter((p) => !(p in STEP_OF)),
-    [],
+    []
   );
 });
