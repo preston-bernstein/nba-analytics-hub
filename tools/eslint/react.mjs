@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import boundaries from 'eslint-plugin-boundaries';
 import { plugin as shadcn } from '@shadcn/lint';
 
-const repoRoot = fileURLToPath(new URL('.', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 // Every src folder except the server app. The server has no React and its own rules.
 const CLIENT_CODE = ['**/src/**/*.{ts,tsx}'];
 const SERVER_CODE = ['api/**'];

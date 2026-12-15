@@ -28,7 +28,7 @@ const STEP_OF = {
   'git-workflow': null,
 };
 const NOT_WIRED = {
-  'react-frontend': 'enforced by eslint.react.mjs inside the lint step, checked below',
+  'react-frontend': 'enforced by tools/eslint/react.mjs inside the lint step, checked below',
   'git-workflow': 'waits for the agent-config release that fixes non-PR runs (after 1.2.2)',
 };
 
@@ -72,7 +72,7 @@ test('every unwired pack has a reason', () => {
 });
 
 test('react-frontend rules load into the ESLint config', () => {
-  assert.match(read('eslint.config.mjs'), /eslint\.react\.mjs/);
+  assert.match(read('eslint.config.mjs'), /tools\/eslint\/react\.mjs/);
 });
 
 const preflight = join(homedir(), 'dev/agent-config/skills/stack-grounding/scripts/preflight.py');

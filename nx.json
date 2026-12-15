@@ -18,7 +18,7 @@
       "!{projectRoot}/.storybook/**/*",
       "!{projectRoot}/tsconfig.storybook.json"
     ],
-    "sharedGlobals": ["{workspaceRoot}/eslint.package.mjs"]
+    "sharedGlobals": ["{workspaceRoot}/tools/eslint/package.mjs"]
   },
   "plugins": [
     {

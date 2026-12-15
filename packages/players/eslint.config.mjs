@@ -1,1 +1,1 @@
-export { default } from '../../eslint.package.mjs';
+export { default } from '../../tools/eslint/package.mjs';

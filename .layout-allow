@@ -1,13 +1,7 @@
 layout-root-file .env.example # sits beside the root .env that the apps load with dotenv; README and api/README tell developers to copy it
-layout-root-file .hadolint.yaml # hadolint reads its config from the working directory; the docker gate runs from the repo root
 layout-root-file .nxignore # Nx reads .nxignore from the workspace root only
 layout-root-file .prettierignore # prettier reads .prettierignore from the working directory
-layout-root-file .trivyignore # trivy reads .trivyignore from the working directory by default
-layout-root-file eslint.package.mjs # shared flat config imported by each packages/*/eslint.config.mjs and listed in nx.json sharedGlobals; it extends the root eslint.config.mjs
-layout-root-file eslint.react.mjs # react-frontend pack rules imported by the root eslint.config.mjs; it finds the repo root from its own folder
 layout-root-file migrations.json # nx migrate writes and reads migrations.json at the workspace root
-layout-root-file postcss.config.cjs # PostCSS looks up the tree from the build folder and finds the workspace root file
-layout-root-file vitest.workspace.ts # Vitest and the VS Code Vitest extension (.vscode/settings.json) read the workspace file at the root
 layout-depth packages/games/src/types/service # Nx libraries keep code under packages/<lib>/src, and the generated service types sit one folder deeper
 layout-depth packages/ui/src/lib # Nx library convention packages/<lib>/src/lib, then one folder per component
 layout-depth web/src/app # Next.js app router: web/src/app/<feature>/<kind>, a layout the ESLint boundary rules depend on
