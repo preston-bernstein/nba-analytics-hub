@@ -1,8 +1,0 @@
-# gitleaks config: the built-in rules plus precise allowlists, each with a reason.
-[extend]
-useDefault = true
-
-[[allowlists]]
-description = "test fixture: a fake key in the ingest unit test, not a secret"
-targetRules = ["generic-api-key"]
-paths = ['''^tools/ingest/lib/ingest\.test\.mjs$''']
