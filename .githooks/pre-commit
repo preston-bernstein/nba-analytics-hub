@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 # Shared pre-commit hook. Run once per clone: git config core.hooksPath .githooks
-# Pack: core, rule core-one-gate. CI must run the same gate, because a hook can be skipped.
+# It runs the same gates as CI (.github/workflows/ci.yml), because a hook can be skipped and CI cannot.
+# It needs npm ci done, so the node gates find their tools.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
-bash "$ROOT/scripts/gates.sh" run core
-PATH="$ROOT/node_modules/.bin:$PATH" bash "$ROOT/scripts/core-logic-validate.sh"
+cd "$ROOT"
+bash scripts/gates.sh run core docker shell gha writing logging layout repo-governance supply-chain
+# obs-check.py has no gates.sh name yet. It needs PyYAML.
+python3 "$(bash scripts/gates.sh path)/obs-check.py" .
+export PATH="$ROOT/node_modules/.bin:$PATH"
+bash scripts/core-logic-validate.sh
+bash scripts/js-validate.sh
+bash scripts/ts-validate.sh

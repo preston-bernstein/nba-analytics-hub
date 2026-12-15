@@ -10,7 +10,7 @@ An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboar
 - Lint: `npm run lint:all`. Format check: `npm run format:check`. Unused code: `npm run knip`.
 - Serve: `npx nx serve api` and `npx nx serve web`. Web with mock data: `npm run serve:web:mocks`.
 - The dependency gate: `PATH="$PWD/node_modules/.bin:$PATH" bash scripts/core-logic-validate.sh`. Each project has `.dependency-cruiser.cjs`. Core is `domain` and `types` in the packages, `src/core` in `api` and `web`, `src/lib/formatting` in `ui`. Edges are clients, routes, React and framework code. Edges import core, never the reverse.
-- The gates: `bash scripts/gates.sh run core docker shell gha writing logging`, then `bash scripts/js-validate.sh` and `bash scripts/ts-validate.sh`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
+- The gates: `bash scripts/gates.sh run core docker shell gha writing logging layout repo-governance supply-chain`, then `bash scripts/js-validate.sh` and `bash scripts/ts-validate.sh`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
 - Never commit with `--no-verify`.
 
 ## Layout
@@ -24,7 +24,7 @@ An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboar
 
 ## Packs that apply
 
-core, javascript-node, typescript, react-frontend, docker, shell, github-actions, writing, logging and layout. Pack rules live in the shared gate bundle, not in this file. Run the gates to see them.
+core, javascript-node, typescript, react-frontend, docker, shell, github-actions, writing, logging, layout, repo-governance and supply-chain. Not yet wired: git-workflow (waits for the agent-config fix after 1.2.2). Pack rules live in the shared gate bundle, not in this file. Run the gates to see them.
 
 ## Rules
 
