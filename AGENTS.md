@@ -5,7 +5,7 @@ An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboar
 
 ## Commands
 
-- Set up once per clone: `nvm use`, `npm ci`, `git config core.hooksPath .githooks`.
+- Set up once per clone: `nvm use`, `npm ci`, `npm ci --prefix .ci/gate-tools` (commitlint for the git-workflow gate), `git config core.hooksPath .githooks`.
 - Test: `npm run test:all`. One project: `npm run test:api`, `npm run test:web`, `npm run test:ui`.
 - Lint: `npm run lint:all`. Format check: `npm run format:check`. Unused code: `npm run knip`.
 - Serve: `npx nx serve api` and `npx nx serve web`. Web with mock data: `npm run serve:web:mocks`.
@@ -24,7 +24,7 @@ An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboar
 
 ## Packs that apply
 
-core, javascript-node, typescript, react-frontend, docker, shell, github-actions, writing, logging, layout, repo-governance and supply-chain. Not yet wired: git-workflow (waits for the agent-config fix after 1.2.2). Pack rules live in the shared gate bundle, not in this file. Run the gates to see them.
+core, javascript-node, typescript, react-frontend, docker, shell, github-actions, writing, logging, layout, repo-governance, supply-chain and git-workflow. Pack rules live in the shared gate bundle, not in this file. Run the gates to see them.
 
 ## Rules
 

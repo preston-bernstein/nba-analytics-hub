@@ -12,3 +12,5 @@ export PATH="$ROOT/node_modules/.bin:$PATH"
 bash scripts/core-logic-validate.sh
 bash scripts/js-validate.sh
 bash scripts/ts-validate.sh
+# commitlint comes from: npm ci --prefix .ci/gate-tools
+PATH="$ROOT/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .

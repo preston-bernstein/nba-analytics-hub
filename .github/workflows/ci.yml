@@ -159,6 +159,39 @@ jobs:
           trivy image --ignore-unfixed --severity CRITICAL,HIGH --exit-code 1
           --no-progress "nba-hub-$IMAGE:scan"
 
+  # The git-workflow gate lints the PR commits and title. commitlint comes from a lockfile under .ci/gate-tools.
+  git-workflow-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }} # the PR commits, not the merge commit: git-workflow lints them
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Name the branch
+        # git-workflow reads the branch name and ignores origin/<this branch> when it looks for a stacked PR.
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: git switch -c "$HEAD_REF"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install commitlint
+        run: npm ci --prefix .ci/gate-tools --ignore-scripts --no-audit --no-fund
+
+      - name: Run git workflow gate
+        env:
+          GITWF_PR_TITLE: ${{ github.event.pull_request.title }}
+          GITWF_PR_BASE: ${{ github.base_ref }}
+        run: PATH="$PWD/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
+
   # One job per tool-based pack gate. Each runs the vendored script, the same
   # command developers run. The tools come from hash-locked files.
   pack-gates:

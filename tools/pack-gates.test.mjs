@@ -25,11 +25,10 @@ const STEP_OF = {
   'javascript-node': 'scripts/js-validate.sh',
   typescript: 'scripts/ts-validate.sh',
   'react-frontend': null,
-  'git-workflow': null,
+  'git-workflow': 'scripts/git-workflow-validate.sh',
 };
 const NOT_WIRED = {
   'react-frontend': 'enforced by tools/eslint/react.mjs inside the lint step, checked below',
-  'git-workflow': 'waits for the agent-config release that fixes non-PR runs (after 1.2.2)',
 };
 
 const ciText = () =>
