@@ -116,7 +116,7 @@ describe('web/Dockerfile', () => {
   it('rebuilds caddy with fixed klauspost/compress and x/net, which the caddy image still ships old', () => {
     const text = read(file);
     expect(text).toMatch(/go get [^\n]*github\.com\/klauspost\/compress@v1\.20\.[2-9]/);
-    expect(text).toMatch(/go get [^\n]*golang\.org\/x\/net@v0\.(6[2-9]|[7-9]\d)/);
+    expect(text).toMatch(/go get [^\n]*golang\.org\/x\/net@v0\.(6[4-9]|[7-9]\d)/);
     expect(text).toMatch(/COPY --from=\S+ \/out\/caddy \/usr\/bin\/caddy/);
   });
 });
