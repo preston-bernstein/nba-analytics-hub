@@ -21,7 +21,7 @@ WORKDIR /src
 ENV CGO_ENABLED=0
 RUN go mod init caddybuild \
   && printf 'package main\n\nimport (\n\tcaddycmd "github.com/caddyserver/caddy/v2/cmd"\n\t_ "github.com/caddyserver/caddy/v2/modules/standard"\n)\n\nfunc main() { caddycmd.Main() }\n' > main.go \
-  && go get github.com/caddyserver/caddy/v2@v2.11.9 github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.62.0 \
+  && go get github.com/caddyserver/caddy/v2@v2.11.9 github.com/klauspost/compress@v1.20.2 golang.org/x/net@v0.65.0 \
   && go mod tidy \
   && go build -trimpath -o /out/caddy .
 
