@@ -1,4 +1,4 @@
-<!-- last-reviewed: 2026-12-13 -->
+<!-- last-reviewed: 2026-12-16 -->
 # Agent guide: nba-analytics-hub
 
 An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboard. `api` is a Node and Express backend-for-frontend that calls a Go games service and a Python predictor. `packages/*` are shared TypeScript libraries. `README.md` has the data flow and the route list.
