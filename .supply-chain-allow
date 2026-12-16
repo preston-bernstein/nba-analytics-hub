@@ -1,2 +1,1 @@
-sc-licenses caniuse-lite # CC-BY-4.0 covers browser-support data only, not code; fine to allow
 sc-licenses union # dev-only; npm metadata has no license field, upstream flatiron/union is MIT per GitHub (checked 2026-12-13)
