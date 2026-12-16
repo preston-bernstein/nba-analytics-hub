@@ -42,5 +42,3 @@ Build a custom team from real lineup results. Small samples are pulled toward ea
 ## Background
 
 An advisor sweep on 2026-11-12 found that "draft a team, run a season" simulators already exist (The Great Rebalance, Draft 82-0, Basketball GM). None use play-by-play, win probability, shot charts or prop lines. The new part here is the data, not the engine.
-
-Full notes are in the Obsidian vault: `Development/Research/turning-a-large-nba-stats-archive-into-novel-interactive-cal.md`.
