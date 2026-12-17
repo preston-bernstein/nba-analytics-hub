@@ -1,0 +1,54 @@
+{
+  "forbidden": [
+    {
+      "name": "cl-core-no-io",
+      "comment": "The core imports no I/O, framework or SDK module.",
+      "severity": "error",
+      "from": {
+        "path": "^tools/core/"
+      },
+      "to": {
+        "dependencyTypesNot": [
+          "local",
+          "localmodule",
+          "aliased",
+          "aliased-subpath-import",
+          "aliased-workspace"
+        ],
+        "pathNot": ["^(node:)?path$"]
+      }
+    },
+    {
+      "name": "cl-deps-inward",
+      "comment": "Dependencies point inward: edge to core, never back.",
+      "severity": "error",
+      "from": {
+        "path": "^tools/core/"
+      },
+      "to": {
+        "path": "^tools/(?!core/)"
+      }
+    },
+    {
+      "name": "cl-no-cycles",
+      "comment": "No import cycles.",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "circular": true
+      }
+    }
+  ],
+  "options": {
+    "doNotFollow": {
+      "path": "node_modules"
+    },
+    "exclude": {
+      "path": "^(dist|build|coverage)/|\\.(test|spec|stories)\\.[cm]?[jt]sx?$|^(api|web|web-e2e|packages|node_modules|\\.nx|\\.git)/"
+    },
+    "tsPreCompilationDeps": true,
+    "tsConfig": {
+      "fileName": "tsconfig.base.json"
+    }
+  }
+}
