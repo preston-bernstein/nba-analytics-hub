@@ -1,9 +1,9 @@
-import type { GamesServiceGame } from '../types/service/game.js';
+import type { GamesServiceGame } from '../service-types/game.js';
 import type {
   GamesServiceGameDetailResponse,
   GamesServiceHealthResponse,
   GamesServiceTodayResponse,
-} from '../types/service/responses.js';
+} from '../service-types/responses.js';
 import { applyGamesQueryParams, type GamesQueryParams } from './gamesQuery.js';
 import { fetchJson } from '@nba-analytics-hub/platform';
 
