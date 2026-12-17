@@ -231,8 +231,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Vale
-        run: bash scripts/gates.sh install writing
+      - name: Install Vale and promtool
+        run: bash scripts/gates.sh install writing logging
 
       - name: Run writing gate
         env:
