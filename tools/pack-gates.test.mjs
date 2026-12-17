@@ -60,8 +60,17 @@ for (const [where, text] of [
       assert.ok(has(steps, step.replace('gates.sh run ', '')), `${where} has no step for ${pack}`);
     });
   }
-  test(`${where} runs obs-check.py for the logging pack`, () => {
-    assert.match(text(), /obs-check\.py/);
+  // Bundle 1.3.6 made the logging gate run obs-check itself, so a separate obs-check step runs it twice.
+  test(`${where} runs the logging gate, which runs obs-check`, () => {
+    assert.ok(stepsIn(text()).has('logging'), `${where} does not run the logging gate`);
+    const pin = read('.gates-pin').match(/^GATES_VERSION=(\d+)\.(\d+)\.(\d+)$/m);
+    assert.ok(pin, '.gates-pin has no GATES_VERSION');
+    const [major, minor, patch] = pin.slice(1).map(Number);
+    assert.ok(
+      major * 1e6 + minor * 1e3 + patch >= 1_003_006,
+      'the logging gate runs obs-check only from bundle 1.3.6'
+    );
+    assert.doesNotMatch(text(), /obs-check\.py/, `${where} runs obs-check.py as a second step`);
   });
 }
 

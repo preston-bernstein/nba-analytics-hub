@@ -221,7 +221,7 @@ jobs:
         run: bash scripts/gates.sh run "$GATE"
 
   # The writing gate lints every prose and comment file, because the repo has no
-  # open findings. The logging check audits Compose files and Python code.
+  # open findings. The logging gate audits Compose files and Python code, and runs obs-check.
   writing-logging-gates:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -239,12 +239,8 @@ jobs:
           WRITING_ALL: "1"
         run: bash scripts/gates.sh run writing
 
-      - name: Run logging check
+      - name: Run logging check (it runs obs-check too)
         run: bash scripts/gates.sh run logging
-
-      - name: Run observability check
-        # obs-check.py has no gates.sh name yet; it needs PyYAML, which the runner's python3 has.
-        run: python3 "$(bash scripts/gates.sh path)/obs-check.py" .
 
   # The gate scans offline: it needs gitleaks on PATH and a trivy DB under 14 days old.
   supply-chain-gate:
