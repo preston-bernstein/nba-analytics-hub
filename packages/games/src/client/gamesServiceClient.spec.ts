@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GamesServiceGame } from '../types/service/game.js';
+import type { GamesServiceGame } from '../service-types/game.js';
 import { createGamesServiceClient } from './gamesServiceClient.js';
 import { gameDetail, healthOk, todayResponse } from './test-fixtures.js';
 import { mockFetch } from '@nba-analytics-hub/testing';

@@ -1,9 +1,9 @@
 import type { Game } from '../types/game.js';
-import type { GamesServiceGame } from '../types/service/game.js';
+import type { GamesServiceGame } from '../service-types/game.js';
 import type {
   GamesServiceHealthResponse,
   GamesServiceTodayResponse,
-} from '../types/service/responses.js';
+} from '../service-types/responses.js';
 
 export const healthOk: GamesServiceHealthResponse = { status: 'ok' };
 
