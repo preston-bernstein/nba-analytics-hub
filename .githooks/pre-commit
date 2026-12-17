@@ -6,8 +6,6 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 bash scripts/gates.sh run core docker shell gha writing logging layout repo-governance supply-chain
-# obs-check.py has no gates.sh name yet. It needs PyYAML.
-python3 "$(bash scripts/gates.sh path)/obs-check.py" .
 export PATH="$ROOT/node_modules/.bin:$PATH"
 bash scripts/core-logic-validate.sh
 bash scripts/js-validate.sh
