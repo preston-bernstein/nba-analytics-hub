@@ -36,13 +36,14 @@ const livePropsJob = (game, today) => ({
   params: { game_id: game.id },
 });
 
+const isOdds = (job) => job.endpoint.startsWith('odds_');
+
 /** Jobs for the last days' games, plus odds for the next days. Live odds are never asked for past days. */
 export function gameWindowJobs(games, today) {
   const from = dayOffset(today, -DAYS_BACK);
   const until = dayOffset(today, DAYS_AHEAD);
   const recent = games.filter((g) => g.date >= from && g.date <= today);
   const upcoming = games.filter((g) => g.date >= today && g.date <= until);
-  const isOdds = (job) => job.endpoint.startsWith('odds_');
   return [
     ...buildJobs({ phase: 2, games: recent }).filter((job) => !isOdds(job)),
     ...buildJobs({ phase: 2, games: upcoming }).filter(isOdds),
