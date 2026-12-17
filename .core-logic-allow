@@ -1,3 +1,0 @@
-# <glob> <reason>. A project may only be added with a reason; the file may only shrink.
-. # npm workspace root, no source of its own; each project carries its own contract
-web-e2e # Playwright specs only: the cruiser skips spec files, so the project has no module to check (0 modules cruised)
