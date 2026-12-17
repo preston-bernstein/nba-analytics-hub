@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Streams one endpoint of the raw archive as CSV on stdout, or prints its schema SQL.
-// Pipe into psql, see load.sh.
+// With job keys, only those files are written. Pipe into psql, see load.sh and daily.sh.
 import fs from 'node:fs';
 import path from 'node:path';
 import { once } from 'node:events';
 import { streamRecords } from './lib/archive.mjs';
 import { extractRows, csvLine, createTableSql } from './lib/load.mjs';
 
-const [mode, dir, endpoint] = process.argv.slice(2);
+const [mode, dir, endpoint, ...keys] = process.argv.slice(2);
 if (!['sql', 'csv'].includes(mode) || !endpoint) {
-  console.error('usage: load.mjs sql|csv <archive-dir> <endpoint>');
+  console.error('usage: load.mjs sql|csv <archive-dir> <endpoint> [job-key ...]');
   process.exit(2);
 }
 
@@ -20,6 +20,7 @@ if (mode === 'sql') {
   const names = fs
     .readdirSync(folder)
     .filter((n) => n.endsWith('.ndjson.gz'))
+    .filter((n) => keys.length === 0 || keys.includes(n.replace('.ndjson.gz', '')))
     .toSorted();
   for (const name of names) {
     const jobKey = name.replace('.ndjson.gz', '');
