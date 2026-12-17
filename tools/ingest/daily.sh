@@ -14,7 +14,8 @@ log() { echo "$(date -u +%FT%TZ) daily $*" >>"$DATA/run.log"; }
 [ ! -e "$DATA/SUBSCRIPTION_ENDED" ] || exit 0
 exec 9>"$DATA/.daily.lock"
 flock -n 9 || {
-  log "skipped: another run is active"; exit 0
+  log "skipped: another run is active"
+  exit 0
 }
 
 rc=0
