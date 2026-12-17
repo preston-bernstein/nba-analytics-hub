@@ -2,6 +2,7 @@
 // its core and edge folders and calls this. Each rule name is the pack rule id.
 // Options: core and edge are path regexes; features is an optional regex with one capture, the feature name;
 // corePackages is an optional regex for packages the core may import (pure helpers only).
+// exclude is an optional regex for paths the cruiser skips, for a root that holds other projects.
 
 const WORKSPACE_TSCONFIG = 'tsconfig.base.json';
 const LOCAL_TYPES = [
@@ -54,10 +55,10 @@ const noCyclesRule = {
 };
 
 /**
- * @param {{ core: string, edge: string, tsconfig?: string, features?: string, corePackages?: string }} project
+ * @param {{ core: string, edge: string, tsconfig?: string, features?: string, corePackages?: string, exclude?: string }} project
  * @returns {import('dependency-cruiser').IConfiguration}
  */
-function contract({ core, edge, tsconfig = WORKSPACE_TSCONFIG, features, corePackages }) {
+function contract({ core, edge, tsconfig = WORKSPACE_TSCONFIG, features, corePackages, exclude }) {
   const featureRules = features ? [featureIndependenceRule(features)] : [];
   return {
     forbidden: [
@@ -68,7 +69,11 @@ function contract({ core, edge, tsconfig = WORKSPACE_TSCONFIG, features, corePac
     ],
     options: {
       doNotFollow: { path: 'node_modules' },
-      exclude: { path: '^(dist|build|coverage)/|\\.(test|spec|stories)\\.[cm]?[jt]sx?$' },
+      exclude: {
+        path:
+          '^(dist|build|coverage)/|\\.(test|spec|stories)\\.[cm]?[jt]sx?$' +
+          (exclude ? `|${exclude}` : ''),
+      },
       tsPreCompilationDeps: true,
       tsConfig: { fileName: tsconfig },
     },
