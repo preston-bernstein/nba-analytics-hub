@@ -1,3 +1,2 @@
-layout-depth packages/games/src/types/service # Nx libraries keep code under packages/<lib>/src, and the generated service types sit one folder deeper
 layout-depth packages/ui/src/lib # Nx library convention packages/<lib>/src/lib, then one folder per component
 layout-depth web/src/app # Next.js app router: web/src/app/<feature>/<kind>, a layout the ESLint boundary rules depend on
