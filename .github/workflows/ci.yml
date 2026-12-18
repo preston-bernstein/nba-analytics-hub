@@ -184,13 +184,13 @@ jobs:
           node-version: 22
 
       - name: Install commitlint
-        run: npm ci --prefix .ci/gate-tools --ignore-scripts --no-audit --no-fund
+        run: bash scripts/gates.sh install git-workflow
 
       - name: Run git workflow gate
         env:
           GITWF_PR_TITLE: ${{ github.event.pull_request.title }}
           GITWF_PR_BASE: ${{ github.base_ref }}
-        run: PATH="$PWD/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
+        run: bash scripts/gates.sh run git-workflow -- .
 
   # One job per tool-based pack gate. Each runs the vendored script, the same
   # command developers run. The tools come from hash-locked files.
@@ -299,10 +299,10 @@ jobs:
         run: npm ci
 
       - name: Run core logic gate
-        run: PATH="$PWD/node_modules/.bin:$PATH" bash scripts/core-logic-validate.sh
+        run: PATH="$PWD/node_modules/.bin:$PATH" bash scripts/gates.sh run core-logic
 
       - name: Run JavaScript gate
-        run: bash scripts/js-validate.sh
+        run: bash scripts/gates.sh run js
 
       - name: Run TypeScript gate
         run: bash scripts/ts-validate.sh
