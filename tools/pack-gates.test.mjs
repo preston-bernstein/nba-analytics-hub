@@ -23,7 +23,7 @@ const STEP_OF = {
   shell: 'shell',
   'core-logic': 'gates.sh run core-logic',
   'javascript-node': 'gates.sh run js',
-  typescript: 'scripts/ts-validate.sh',
+  typescript: 'gates.sh run ts',
   'react-frontend': null,
   'git-workflow': 'gates.sh run git-workflow',
 };
