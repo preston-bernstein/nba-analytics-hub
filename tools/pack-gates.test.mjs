@@ -21,11 +21,11 @@ const STEP_OF = {
   'github-actions': 'gha',
   logging: 'logging',
   shell: 'shell',
-  'core-logic': 'scripts/core-logic-validate.sh',
-  'javascript-node': 'scripts/js-validate.sh',
+  'core-logic': 'gates.sh run core-logic',
+  'javascript-node': 'gates.sh run js',
   typescript: 'scripts/ts-validate.sh',
   'react-frontend': null,
-  'git-workflow': 'scripts/git-workflow-validate.sh',
+  'git-workflow': 'gates.sh run git-workflow',
 };
 const NOT_WIRED = {
   'react-frontend': 'enforced by tools/eslint/react.mjs inside the lint step, checked below',

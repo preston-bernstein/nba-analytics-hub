@@ -7,8 +7,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 bash scripts/gates.sh run core docker shell gha writing logging layout repo-governance supply-chain
 export PATH="$ROOT/node_modules/.bin:$PATH"
-bash scripts/core-logic-validate.sh
-bash scripts/js-validate.sh
+bash scripts/gates.sh run core-logic js
 bash scripts/ts-validate.sh
-# commitlint comes from: npm ci --prefix .ci/gate-tools
-PATH="$ROOT/.ci/gate-tools/node_modules/.bin:$PATH" bash scripts/git-workflow-validate.sh .
+# commitlint must be on PATH (brew install commitlint, or npm i -g @commitlint/cli).
+bash scripts/gates.sh run git-workflow -- .

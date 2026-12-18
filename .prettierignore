@@ -20,8 +20,3 @@ docs
 
 # Vendored Vale styles from the writing pack
 
-# Copied from the javascript-node pack; update by copying, never by editing.
-scripts/package-check.mjs
-
-# Vendored unchanged from the git-workflow pack
-scripts/commitlint.config.json
