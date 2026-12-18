@@ -29,8 +29,11 @@ fi
 [ "$rc" = 0 ] || log "refresh failed with exit code $rc"
 
 psql_run() { "$DOCKER" exec -i "$PG" psql -v ON_ERROR_STOP=1 -U nba -d nba -q; }
+# Docker on the NAS can lose the end of what a container prints, so the loader writes to a file in $work.
 loader() {
-  "$DOCKER" run --rm -v "$BASE/ingest:/app:ro" -v "$DATA:/data:ro" -w /app node:22-alpine node load.mjs "$@"
+  "$DOCKER" run --rm -v "$BASE/ingest:/app:ro" -v "$DATA:/data:ro" -v "$work:/out" -w /app node:22-alpine \
+    sh -c 'node load.mjs "$@" >/out/stdout' load "$@" \
+    && cat "$work/stdout"
 }
 
 # Writes the SQL that replaces the changed files' rows for one endpoint. Every step is chained with &&,
@@ -55,8 +58,9 @@ load_endpoint() {
 }
 
 [ -s "$LIST" ] || exit "$rc"
-sql=$(mktemp "$DATA/.load.XXXXXX")
-trap 'rm -f "$sql"' EXIT
+work=$(mktemp -d "$DATA/.load.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+sql=$work/load.sql
 endpoints=$(cut -d' ' -f1 "$LIST" | sort -u)
 for e in $endpoints; do
   if load_endpoint "$e"; then
