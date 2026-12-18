@@ -38,16 +38,16 @@ loader() {
 
 # Writes the SQL that replaces the changed files' rows for one endpoint. Every step is chained with &&,
 # so a failed step gives a failed build and nothing reaches Postgres.
-# $keys holds one safe word per key, so it is split on purpose.
-# shellcheck disable=SC2086
 build_sql() {
   keys=$(awk -v e="$1" '$1 == e { print $2 }' "$LIST" | sort -u) \
+    && key_args=() \
+    && while IFS= read -r key; do if [ -n "$key" ]; then key_args+=("$key"); fi; done <<<"$keys" \
     && quoted=$(printf '%s\n' "$keys" | sed "s/.*/'&'/" | paste -sd, -) \
     && echo 'begin;' \
     && loader sql /data "$1" \
     && echo "delete from bdl.$1 where job_key in ($quoted);" \
     && echo "copy bdl.$1 (job_key, page_no, row_no, fetched_at, source_url, data) from stdin csv;" \
-    && loader csv /data "$1" $keys \
+    && loader csv /data "$1" "${key_args[@]}" \
     && printf '\\.\n' \
     && echo 'commit;'
 }
