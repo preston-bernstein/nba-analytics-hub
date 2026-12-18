@@ -1,1 +1,0 @@
-sc-licenses union # dev-only; npm metadata has no license field, upstream flatiron/union is MIT per GitHub (checked 2026-12-13)

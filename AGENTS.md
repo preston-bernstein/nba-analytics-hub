@@ -10,7 +10,7 @@ An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboar
 - Lint: `npm run lint:all`. Format check: `npm run format:check`. Unused code: `npm run knip`.
 - Serve: `npx nx serve api` and `npx nx serve web`. Web with mock data: `npm run serve:web:mocks`.
 - The dependency gate: `PATH="$PWD/node_modules/.bin:$PATH" bash scripts/gates.sh run core-logic`. Each project has `.dependency-cruiser.cjs`. Core is `domain` and `types` in the packages, `src/core` in `api` and `web`, `src/lib/formatting` in `ui`. Edges are clients, routes, React and framework code. Edges import core, never the reverse.
-- The gates: `bash scripts/gates.sh run core docker shell gha writing logging layout repo-governance supply-chain`, then `bash scripts/gates.sh run core-logic js git-workflow -- .` and `bash scripts/ts-validate.sh`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
+- The gates: `bash scripts/gates.sh run core docker shell gha writing logging layout repo-governance supply-chain`, then `bash scripts/gates.sh run core-logic js git-workflow -- .` and `bash scripts/gates.sh run ts`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
 - Never commit with `--no-verify`.
 
 ## Layout
@@ -35,7 +35,6 @@ core, javascript-node, typescript, react-frontend, docker, shell, github-actions
 - Add a dependency only when code imports it. `knip.json` has one entry per workspace.
 - Pin every Docker image by version and digest. Pin every GitHub Action to a full SHA, with `persist-credentials: false` on checkout.
 - Waivers (`.layout-allow`, `.shell-allow`, `.supply-chain-allow`) each need a reason and may only shrink. Never edit a limit to make a run pass. Fix the code.
-- Do not edit `scripts/ts-validate.sh`. It is a copy from the pack. Update them by copying.
 
 ## Traps
 
