@@ -1,8 +1,0 @@
-{
-  "name": "http-server",
-  "version": "14.1.1",
-  "description": "Stub for http-server. Nothing here serves files; @nx/web only needs it for its file-server executor, which this repo does not use.",
-  "license": "MIT",
-  "private": true,
-  "main": "index.js"
-}

@@ -86,8 +86,7 @@
     "web",
     "web-e2e",
     "api",
-    "types",
-    "vendor/http-server-stub"
+    "types"
   ],
   "dependencies": {
     "react": "^19.0.0",
