@@ -34,10 +34,19 @@ Postgres runs as the container `nba-postgres` (`postgres:17-alpine`) on port 543
 
 Example: `select data->>'full_name' from bdl.teams;`
 
+## Daily refresh
+
+`daily.sh` pulls the current season again, then loads only the changed files into Postgres. Run it once a day from cron as root: `BASE=<data-folder> ./daily.sh`.
+
+- It pulls stats for the last 4 days of games and odds for the next 7 days. The API drops live odds after the games, so a missed day is lost.
+- New files go to a staging folder first. An empty or failed answer never replaces saved data. Odds and DFS files are replaced only by files with at least as many rows.
+- Replaced files move to `archive/superseded-<date>/`.
+- When the API refuses the key, it writes `archive/SUBSCRIPTION_ENDED` and stops. Delete that file after you subscribe again.
+
 ## Test
 
 ```sh
-node --test tools/ingest/lib/ingest.test.mjs tools/ingest/lib/load.test.mjs
+node --test tools/ingest/lib/ingest.test.mjs tools/ingest/lib/load.test.mjs tools/ingest/lib/refresh.test.mjs tools/ingest/lib/daily.test.mjs
 ```
 
 ## Why raw first

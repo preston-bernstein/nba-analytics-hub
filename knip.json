@@ -2,7 +2,12 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.mjs", "tools/*.{mjs,js}", "tools/ingest/{run,load}.mjs", "eslint.*.mjs"],
+      "entry": [
+        "scripts/*.mjs",
+        "tools/*.{mjs,js}",
+        "tools/ingest/{run,load,refresh}.mjs",
+        "eslint.*.mjs"
+      ],
       "project": ["scripts/**", "tools/**"],
       "ignoreDependencies": [
         "@stryker-mutator/core",
