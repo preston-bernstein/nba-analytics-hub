@@ -10,7 +10,8 @@ import { test } from 'node:test';
 const root = new URL('..', import.meta.url).pathname;
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-const REUSABLE = /uses:\s*preston-bernstein\/ci-workflows\/\.github\/workflows\/gates\.yml@([0-9a-f]{40})\b/g;
+const REUSABLE =
+  /uses:\s*preston-bernstein\/ci-workflows\/\.github\/workflows\/gates\.yml@([0-9a-f]{40})\b/g;
 // Gate scripts the bundle supplies; a copy in scripts/ would drift from the pinned one.
 const COPIES = [
   'core-validate.sh',
@@ -59,20 +60,24 @@ test('react-frontend rules load into the ESLint config', () => {
 });
 
 const preflight = join(homedir(), 'dev/agent-config/skills/stack-grounding/scripts/preflight.py');
-test('every pack preflight reports is matched by the bundle', { skip: !existsSync(preflight) }, () => {
-  const out = execFileSync('python3', [preflight, root, '--packs'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
-  const used = [...out.matchAll(/\/packs\/([^/\s]+)\/pack\.yaml$/gm)].map((m) => m[1]);
-  assert.ok(used.length > 0);
-  const matching = execFileSync('bash', [join(root, 'scripts/gates.sh'), 'matching'], {
-    encoding: 'utf8',
-    cwd: root,
-  });
-  const covered = new Set(matching.split('\n').map((line) => line.split('\t')[0]));
-  assert.deepEqual(
-    used.filter((p) => !covered.has(p)),
-    []
-  );
-});
+test(
+  'every pack preflight reports is matched by the bundle',
+  { skip: !existsSync(preflight) },
+  () => {
+    const out = execFileSync('python3', [preflight, root, '--packs'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const used = [...out.matchAll(/\/packs\/([^/\s]+)\/pack\.yaml$/gm)].map((m) => m[1]);
+    assert.ok(used.length > 0);
+    const matching = execFileSync('bash', [join(root, 'scripts/gates.sh'), 'matching'], {
+      encoding: 'utf8',
+      cwd: root,
+    });
+    const covered = new Set(matching.split('\n').map((line) => line.split('\t')[0]));
+    assert.deepEqual(
+      used.filter((p) => !covered.has(p)),
+      []
+    );
+  }
+);
