@@ -123,7 +123,7 @@ npm run test:all
 
 ### Gates
 
-CI runs most jobs on Node 20 and the `node-gates` job on Node 22. It builds the api and web images and scans each with a pinned trivy (`image-scan`; a fixable CRITICAL or HIGH finding fails). It also runs the shared gates fetched by `scripts/gates.sh` at the version in `.gates-pin`: core, docker, shell, gha, layout, repo-governance, supply-chain, writing and logging. A separate job runs the git-workflow gate. `gates.sh run core-logic`, `gates.sh run js` and `gates.sh run ts` run the core-logic, JavaScript and TypeScript gates. Run one with `bash scripts/gates.sh run <gate>`. Set up the pre-commit hook once per clone: `git config core.hooksPath .githooks`.
+CI runs most jobs on Node 20. It builds the api and web images and scans each with a pinned trivy (`image-scan`; a fixable CRITICAL or HIGH finding fails). The `gates` workflow (`.github/workflows/gates.yml`) runs every shared gate that matches the repo, from the bundle pinned in `.gates-pin`. Run them with `bash scripts/gates.sh run --matching`, or one with `bash scripts/gates.sh run <gate>`. Set up the pre-commit hook once per clone: `git config core.hooksPath .githooks`.
 
 ---
 
