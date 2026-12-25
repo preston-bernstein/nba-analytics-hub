@@ -1,8 +1,8 @@
-// Every stack pack this repo uses has a step in the pre-commit hook and in the CI workflow.
+// The hook and CI run the gates that match this repo, through the pinned gate bundle.
 // Run it: node --test tools/pack-gates.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -10,89 +10,74 @@ import { test } from 'node:test';
 const root = new URL('..', import.meta.url).pathname;
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-// Pack -> the command text its step must contain. null: not wired yet, with the reason in NOT_WIRED.
-const STEP_OF = {
-  core: 'gates.sh run core',
-  layout: 'layout',
-  'repo-governance': 'repo-governance',
-  'supply-chain': 'supply-chain',
-  writing: 'writing',
-  docker: 'docker',
-  'github-actions': 'gha',
-  logging: 'logging',
-  shell: 'shell',
-  'core-logic': 'gates.sh run core-logic',
-  'javascript-node': 'gates.sh run js',
-  typescript: 'gates.sh run ts',
-  'react-frontend': null,
-  'git-workflow': 'gates.sh run git-workflow',
-};
-const NOT_WIRED = {
-  'react-frontend': 'enforced by tools/eslint/react.mjs inside the lint step, checked below',
-};
+const REUSABLE =
+  /uses:\s*preston-bernstein\/ci-workflows\/\.github\/workflows\/gates\.yml@([0-9a-f]{40})\b/g;
+// Gate scripts the bundle supplies; a copy in scripts/ would drift from the pinned one.
+const COPIES = [
+  'core-validate.sh',
+  'shell-validate.sh',
+  'writing-validate.sh',
+  'logging-check.py',
+  'obs-check.py',
+  'git-workflow-validate.sh',
+  'gw-check.py',
+  'commitlint.config.json',
+];
 
-const ciText = () =>
-  ['ci.yml', 'workflow-lint.yml'].map((f) => read(`.github/workflows/${f}`)).join('\n');
-const hookText = () => read('.githooks/pre-commit');
-
-// Gate names a `gates.sh run` line or a CI matrix `gate: [...]` list names, plus script paths run by hand.
-function stepsIn(text) {
-  const names = new Set();
-  for (const m of text.matchAll(/gates\.sh run ([^\n]*)/g))
-    m[1].split(/\s+/).forEach((n) => names.add(n));
-  for (const m of text.matchAll(/gate: \[([^\]]*)\]/g))
-    m[1].split(',').forEach((n) => names.add(n.trim()));
-  for (const m of text.matchAll(/scripts\/[\w-]+\.sh/g)) names.add(m[0]);
-  return names;
+function pinnedSha() {
+  const found = read('.gates-pin').match(/^GATES_SHA=([0-9a-f]{40})$/m);
+  assert.ok(found, '.gates-pin has no 40-character GATES_SHA');
+  return found[1];
 }
 
-const has = (steps, step) =>
-  steps.has(step) || [...steps].some((s) => step.startsWith('gates.sh run ') && step.endsWith(s));
+test('the hook runs every matching gate', () => {
+  assert.match(read('.githooks/pre-commit'), /scripts\/gates\.sh"? run --matching\b/);
+});
 
-for (const [where, text] of [
-  ['pre-commit', hookText],
-  ['ci', ciText],
-]) {
-  for (const [pack, step] of Object.entries(STEP_OF)) {
-    if (step === null) continue;
-    test(`${where} has a step for the ${pack} pack`, () => {
-      const steps = stepsIn(text());
-      assert.ok(has(steps, step.replace('gates.sh run ', '')), `${where} has no step for ${pack}`);
-    });
-  }
-  // Bundle 1.3.6 made the logging gate run obs-check itself, so a separate obs-check step runs it twice.
-  test(`${where} runs the logging gate, which runs obs-check`, () => {
-    assert.ok(stepsIn(text()).has('logging'), `${where} does not run the logging gate`);
-    const pin = read('.gates-pin').match(/^GATES_VERSION=(\d+)\.(\d+)\.(\d+)$/m);
-    assert.ok(pin, '.gates-pin has no GATES_VERSION');
-    const [major, minor, patch] = pin.slice(1).map(Number);
-    assert.ok(
-      major * 1e6 + minor * 1e3 + patch >= 1_003_006,
-      'the logging gate runs obs-check only from bundle 1.3.6'
-    );
-    assert.doesNotMatch(text(), /obs-check\.py/, `${where} runs obs-check.py as a second step`);
+test('CI calls the reusable gates workflow at the pinned commit', () => {
+  const dir = join(root, '.github/workflows');
+  const shas = new Set(
+    readdirSync(dir)
+      .filter((f) => f.endsWith('.yml'))
+      .flatMap((f) => [...read(`.github/workflows/${f}`).matchAll(REUSABLE)].map((m) => m[1]))
+  );
+  assert.ok(shas.size > 0, 'no workflow calls ci-workflows/.github/workflows/gates.yml');
+  assert.deepEqual([...shas], [pinnedSha()]);
+});
+
+test('the gate runner is present', () => {
+  assert.ok(existsSync(join(root, 'scripts/gates.sh')));
+});
+
+for (const script of COPIES) {
+  test(`no copied gate script remains: ${script}`, () => {
+    assert.ok(!existsSync(join(root, 'scripts', script)), `scripts/${script} is a stale copy`);
   });
 }
-
-test('every unwired pack has a reason', () => {
-  const unwired = Object.keys(STEP_OF).filter((p) => STEP_OF[p] === null);
-  assert.deepEqual(unwired.toSorted(), Object.keys(NOT_WIRED).toSorted());
-});
 
 test('react-frontend rules load into the ESLint config', () => {
   assert.match(read('eslint.config.mjs'), /tools\/eslint\/react\.mjs/);
 });
 
 const preflight = join(homedir(), 'dev/agent-config/skills/stack-grounding/scripts/preflight.py');
-test('every pack preflight reports is in the table', { skip: !existsSync(preflight) }, () => {
-  const out = execFileSync('python3', [preflight, root, '--packs'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
-  const used = [...out.matchAll(/\/packs\/([^/\s]+)\/pack\.yaml$/gm)].map((m) => m[1]);
-  assert.ok(used.length > 0);
-  assert.deepEqual(
-    used.filter((p) => !(p in STEP_OF)),
-    []
-  );
-});
+test(
+  'every pack preflight reports is matched by the bundle',
+  { skip: !existsSync(preflight) },
+  () => {
+    const out = execFileSync('python3', [preflight, root, '--packs'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const used = [...out.matchAll(/\/packs\/([^/\s]+)\/pack\.yaml$/gm)].map((m) => m[1]);
+    assert.ok(used.length > 0);
+    const matching = execFileSync('bash', [join(root, 'scripts/gates.sh'), 'matching'], {
+      encoding: 'utf8',
+      cwd: root,
+    });
+    const covered = new Set(matching.split('\n').map((line) => line.split('\t')[0]));
+    assert.deepEqual(
+      used.filter((p) => !covered.has(p)),
+      []
+    );
+  }
+);

@@ -10,7 +10,7 @@ An Nx monorepo for the user-facing NBA stack. `web` is a React and Vite dashboar
 - Lint: `npm run lint:all`. Format check: `npm run format:check`. Unused code: `npm run knip`.
 - Serve: `npx nx serve api` and `npx nx serve web`. Web with mock data: `npm run serve:web:mocks`.
 - The dependency gate: `PATH="$PWD/node_modules/.bin:$PATH" bash scripts/gates.sh run core-logic`. Each project has `.dependency-cruiser.cjs`. Core is `domain` and `types` in the packages, `src/core` in `api` and `web`, `src/lib/formatting` in `ui`. Edges are clients, routes, React and framework code. Edges import core, never the reverse.
-- The gates: `bash scripts/gates.sh run core docker shell gha writing logging layout repo-governance supply-chain`, then `bash scripts/gates.sh run core-logic js git-workflow -- .` and `bash scripts/gates.sh run ts`. CI runs the same gates. The first run downloads the bundle pinned in `.gates-pin`.
+- The gates: `bash scripts/gates.sh run --matching` runs every gate the bundle matches to this repo (needs `npm ci` first). CI runs the same gates in `.github/workflows/gates.yml`. The first run downloads the bundle pinned in `.gates-pin`.
 - Never commit with `--no-verify`.
 
 ## Layout
