@@ -17,6 +17,8 @@ docs
 
 # Written by the core pack gate (templates/core-lizard.py), not by hand
 .core-baseline.json
+# Written by supply-chain-licenses.py, not by hand. The sc-licenses gate checks its content.
+.license-manifest.json
 
 # Vendored Vale styles from the writing pack
 
