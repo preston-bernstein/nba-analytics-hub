@@ -3,5 +3,40 @@
   "pip_requirements": {
     "enabled": true,
     "managerFilePatterns": ["/^(scripts\\/core\\-tools\\/requirements\\.txt)$/"]
-  }
+  },
+  "packageRules": [
+    {
+      "description": "Held: these majors need a code migration (Nx 24 drops the eslint executor, Storybook 11 breaks the @nx/storybook peer range).",
+      "matchPackageNames": [
+        "nx",
+        "@nx/**",
+        "node",
+        "@types/node",
+        "storybook",
+        "@storybook/**",
+        "eslint",
+        "eslint-plugin-boundaries",
+        "eslint-plugin-playwright",
+        "jsonc-eslint-parser",
+        "prettier",
+        "vite",
+        "@vitejs/plugin-react",
+        "vite-tsconfig-paths",
+        "vite-plugin-dts",
+        "vitest",
+        "@vitest/**",
+        "jsdom",
+        "msw",
+        "fast-check",
+        "@tanstack/react-table",
+        "@testing-library/jest-dom",
+        "express",
+        "@types/express",
+        "@types/supertest",
+        "dotenv"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
 }
