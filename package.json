@@ -100,6 +100,9 @@
   "overrides": {
     "openapi-typescript": {
       "typescript": "$typescript"
+    },
+    "tsconfck": {
+      "typescript": "$typescript"
     }
   }
 }
