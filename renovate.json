@@ -6,6 +6,12 @@
   },
   "packageRules": [
     {
+      "description": "Held: Node 24 breaks the jsdom tests (undici rejects jsdom's AbortSignal). The GitHub Actions pin and the images name the dependency differently, so match the name both share.",
+      "matchDepNames": ["node", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Held: these majors need a code migration (Nx 24 drops the eslint executor, Storybook 11 breaks the @nx/storybook peer range).",
       "matchPackageNames": [
         "nx",
